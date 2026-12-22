@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mot mystère</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mes jeux">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff7d9c">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../img/icone-180.png">
+<link rel="icon" href="../img/icone-180.png">
+<style>@font-face{font-family:"Lilita One";src:url(../lilita-one.woff2) format("woff2");font-display:block}</style>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});</script>
+<style>
+:root{color-scheme:light;--ink:#2b1b3d;--red:#e8323c;--sun:#ffd23e;--s:clamp(15px,min(4.6vw,5vh),24px);
+  --pt:max(12px,env(safe-area-inset-top,0px));--pr:max(14px,env(safe-area-inset-right,0px));--pb:max(12px,env(safe-area-inset-bottom,0px));--pl:max(14px,env(safe-area-inset-left,0px))}
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#ff7d9c;color:var(--ink);font:var(--s)/1.15 "Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+h1,h2{font-weight:400;line-height:1;color:#fff;-webkit-text-stroke:.18em var(--ink);paint-order:stroke fill;text-align:center;text-wrap:balance}
+h1{font-size:clamp(34px,min(10vw,12vh),88px)}
+h2{font-size:clamp(34px,min(10vw,11vh),80px)}
+.round{width:calc(var(--s)*2.6);height:calc(var(--s)*2.6);min-width:44px;min-height:44px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #2b1b3d44;display:grid;place-items:center;flex:none}
+.round svg{width:56%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.round:active{transform:translateY(3px);box-shadow:0 1px 0 #2b1b3d44}
+.round:disabled{opacity:.45}
+.big{background:var(--red);color:#fff;font-size:calc(var(--s)*1.45);padding:.36em 1.3em .42em;border-radius:3em;box-shadow:0 6px 0 #8f1526}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #8f1526}
+.big.alt{background:#fff;color:var(--ink);box-shadow:0 6px 0 #2b1b3d55}
+
+/* Accueil : le niveau, puis le thème */
+#home{position:relative;height:100%;padding:var(--pt) var(--pr) var(--pb) var(--pl);display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);gap:calc(var(--s)*.8)}
+#home h1{min-height:calc(var(--s)*2.7);display:grid;place-items:center;padding:0 calc(var(--s)*3)}
+#levels{display:flex;gap:10px;width:100%;max-width:1240px;margin:auto}
+.lvl{flex:1;background:#fff;border-radius:1em;padding:.5em .2em;text-align:center;box-shadow:0 4px 0 #2b1b3d44;display:grid;justify-items:center;gap:.3em}
+.lvl[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 4px var(--ink)}
+.lvl i{display:flex;gap:3px}
+.lvl i b{width:calc(var(--s)*.62);height:calc(var(--s)*.8);border-radius:4px;background:var(--ink)}
+.lvl span{font-size:max(13px,calc(var(--s)*.72))}
+#themes{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:calc(var(--s)*.65);width:100%;max-width:1240px;margin:auto;height:100%}
+.th{position:relative;border-radius:calc(var(--s)*1.1);background:var(--c);border:5px solid #fff;box-shadow:0 5px 0 #2b1b3d44;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.th:first-child{grid-column:1/-1}
+.th:active{transform:scale(.97)}
+.th div{display:flex;justify-content:center;align-items:center;gap:3%;padding:4% 5% 2%;min-height:0}
+.th div svg{height:100%;max-height:calc(var(--s)*8);flex:0 1 auto;max-width:46%}
+.th:first-child div svg{max-width:22%}
+.th>span{background:#fff;padding:.3em .3em .12em;font-size:calc(var(--s)*1.05)}
+.th em{font-style:normal;color:#7a5a72;font-size:.8em;margin-left:.35em;white-space:nowrap}
+
+/* Partie */
+#game{position:fixed;inset:0;padding:var(--pt) var(--pr) var(--pb) var(--pl);display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);grid-template-areas:"bar" "sky" "word" "pad";gap:calc(var(--s)*.6)}
+#bar{grid-area:bar;display:flex;align-items:center;gap:8px}
+#dots{flex:1;display:flex;justify-content:center;gap:clamp(4px,1vw,10px)}
+#dots i{width:calc(var(--s)*.85);height:calc(var(--s)*.85);max-width:15%;border-radius:50%;background:#ffffff70;border:3px solid #fff}
+#dots .on{background:var(--ink)}#dots .oui{background:var(--sun);border-color:var(--ink)}#dots .non{background:#fff}
+#help{background:var(--sun)}
+#help.bouge{animation:pulse .7s ease-in-out infinite alternate}
+#case{font-size:calc(var(--s)*1.05)}
+#sky{grid-area:sky;position:relative;border:5px solid #fff;border-radius:calc(var(--s)*1.1);overflow:hidden;background:#ffd0a8;box-shadow:0 5px 0 #2b1b3d44}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+#rig{transition:transform .9s cubic-bezier(.4,0,.4,1)}
+#rig.gagne{transition:transform 1.3s ease-in-out}
+#sway{animation:sway 3.2s ease-in-out infinite alternate}
+.b.pop{animation:pop .22s forwards}
+.eclat{animation:eclat .5s forwards;transform-box:fill-box;transform-origin:center}
+.goutte{animation:goutte .9s ease-out forwards}
+.conf{animation:conf var(--d) linear var(--w) both}
+@keyframes sway{from{transform:translate(-3px,-3px) rotate(-1.6deg)}to{transform:translate(3px,4px) rotate(1.6deg)}}
+@keyframes pop{to{opacity:0}}
+@keyframes eclat{from{transform:scale(.4)}60%{transform:scale(1.25);opacity:1}to{transform:scale(1.4);opacity:0}}
+@keyframes goutte{40%{opacity:1}to{transform:translate(var(--x),var(--y));opacity:0}}
+@keyframes conf{from{transform:translateY(-20px)}to{transform:translateY(480px) rotate(700deg)}}
+#card{position:absolute;right:4%;top:6%;width:var(--k);height:var(--k);background:#d9f1ff;border-radius:18%;box-shadow:0 4px 0 #2b1b3d44;display:grid;place-items:center;padding:6%}
+#card svg{width:100%;height:100%}
+#card{overflow:hidden}
+#card u{position:absolute;inset:0;display:grid;grid-template:repeat(4,1fr)/repeat(2,1fr)}
+#card u i{background:var(--ink);box-shadow:inset 0 0 0 1px #6a5480}
+#card u .vu{transform:scale(0) rotate(40deg);transition:transform .5s}
+#card span{position:absolute;inset:0;display:grid;place-items:center;color:var(--sun);font-size:calc(var(--k)*.62);line-height:1}
+#theme{position:absolute;right:4%;top:calc(6% + var(--k) + 8px);width:var(--k);text-align:center}
+#theme b{font-weight:400;display:inline-block;background:var(--sun);border-radius:1em;padding:.2em .6em .25em;font-size:clamp(13px,calc(var(--s)*.8),26px);white-space:nowrap}
+#card.neuf{animation:hop .4s}
+#word{grid-area:word;display:flex;justify-content:center;gap:var(--g);min-height:calc(var(--t)*1.16)}
+#word span{width:var(--t);height:calc(var(--t)*1.16);border-radius:calc(var(--t)*.2);background:#ffffff66;border-bottom:calc(var(--t)*.1) solid var(--ink);display:grid;place-items:center;font-size:calc(var(--t)*.86);line-height:1;flex:none;padding-bottom:.06em}
+#word .on{background:#fff;animation:hop .35s}
+#word .fin{background:var(--sun);animation:saut .5s var(--w) both}
+#word .rate{background:#fff;color:var(--red)}
+#pad{grid-area:pad;position:relative}
+#keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:calc(var(--s)*.34);width:100%;max-width:860px;margin:auto}
+#keys button{height:clamp(42px,6.7vh,92px);background:#fff;border-radius:calc(var(--s)*.6);box-shadow:0 4px 0 #2b1b3d44;font-size:calc(var(--s)*1.35);line-height:1}
+#keys .v{background:#ffe48a}
+#keys button:active{transform:translateY(3px);box-shadow:0 1px 0 #2b1b3d44}
+#keys .oui{background:#2fae62;color:#fff;box-shadow:none;transform:none}
+#keys .non{background:#2b1b3d30;color:#2b1b3d70;box-shadow:none;transform:none}
+#keys.off{visibility:hidden}
+#suite{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*.8);animation:hop .4s}
+#suite p{font-size:calc(var(--s)*1.7);color:#fff;-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill;text-align:center;line-height:1.05}
+@keyframes hop{from{transform:scale(.6)}70%{transform:scale(1.07)}}
+@keyframes saut{40%{transform:translateY(-24%)}}
+@keyframes pulse{to{transform:scale(1.16)}}
+
+/* Fin : les mots de la partie, à relire */
+#end{position:fixed;inset:0;display:grid;place-items:center;padding:var(--pt) var(--pr) var(--pb) var(--pl);background:#ff7d9c;z-index:4}
+#end>div{display:grid;justify-items:center;gap:min(calc(var(--s)*1.1),3.4vh);width:100%;max-width:1100px}
+#stars{display:flex;gap:6px}
+#stars svg{width:min(14vw,13vh,96px);fill:#ffffff60}
+#stars .y{fill:var(--sun);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+#list{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--s)*.6);width:100%}
+#list button{width:min(29%,calc(var(--s)*7));background:#d9f1ff;border-radius:calc(var(--s)*.9);padding:calc(var(--s)*.4);box-shadow:0 4px 0 #2b1b3d44;display:grid;justify-items:center;gap:.25em}
+#list button:active{transform:scale(.96)}
+#list svg{width:min(76%,15vh)}
+#list .y{background:var(--sun)}
+#list span{font-size:clamp(12px,calc(var(--s)*.9),30px);white-space:nowrap}
+#btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+
+@media(orientation:landscape){
+  #home{gap:calc(var(--s)*.6)}
+  #themes{grid-template:minmax(0,1fr)/repeat(5,minmax(0,1fr));max-height:640px}
+  .th:first-child{grid-column:auto}
+  .th div{flex-wrap:wrap;align-content:center;gap:5%}
+  .th div svg,.th:first-child div svg{height:auto;width:min(76%,24vh);max-width:none}
+  .th:first-child div svg{width:44%}
+  .th em{display:block;margin:0}
+  .lvl{grid-auto-flow:column;align-items:center;justify-content:center;gap:.6em}
+  #game{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"sky bar" "sky word" "sky pad";gap:calc(var(--s)*.5) calc(var(--s)*.9)}
+  #pad{display:grid;align-content:center}
+  #keys button{height:clamp(38px,14.2vh,104px)}
+  #list button{width:min(17.500%,calc(var(--s)*7))}
+}
+@media(orientation:landscape) and (max-height:480px){
+  .lvl{padding:.35em .2em}
+  .th div svg{width:min(62%,20vh)}
+  .th>span{font-size:var(--s)}
+  #stars svg{width:min(10vw,12vh)}
+}
+/* Grande tablette (iPad Pro 12,9 pouces : 1366 × 1024), dans les deux sens */
+@media(min-width:900px) and (min-height:850px),(min-width:800px) and (min-height:900px){:root{--s:32px}#home,#game{padding:max(22px,var(--pt)) max(26px,var(--pr)) max(22px,var(--pb)) max(26px,var(--pl))}#home{gap:28px}#bar{gap:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.eclat,.goutte,.conf{display:none}}
+</style>
+<style>
+#menu{position:absolute;color:inherit;left:var(--pl,max(14px,env(safe-area-inset-left)));top:var(--pt,max(14px,env(safe-area-inset-top)));z-index:2}
+#home[hidden]~#menu{display:none}
+</style>
+</head>
+<body>
+<main id="home">
+  <h1>Mot mystère</h1>
+  <div id="levels" role="group" aria-label="Niveau"></div>
+  <div id="themes"></div>
+<a id="menu" class="round" href="../" aria-label="Tous les jeux"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+</main>
+<div id="game" hidden>
+  <div id="bar">
+    <button id="back" class="round" type="button" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M4 11.500L12 5l8 6.500M6.500 10v9h11v-9"/></svg></button>
+    <div id="dots" aria-hidden="true"></div>
+    <button id="help" class="round" type="button" aria-label="Aide-moi"><svg viewBox="0 0 24 24"><path d="M9 17.500h6M10 21h4M9 17.500q0-2.500-1.800-4.300a6.500 6.500 0 1 1 9.600 0Q15 15 15 17.500"/></svg></button>
+    <button id="case" class="round" type="button" aria-label="Majuscules ou minuscules"></button>
+    <button id="snd" class="round" type="button" aria-label="Son"></button>
+  </div>
+  <div id="sky"><svg id="scene" aria-hidden="true"></svg><button id="card" type="button"></button><div id="theme" aria-hidden="true"><b></b></div></div>
+  <div id="word" role="status"></div>
+  <div id="pad"><div id="keys"></div><div id="suite" hidden><p id="msg"></p><button id="next" class="big" type="button">Suite</button></div></div>
+</div>
+<div id="end" role="dialog" aria-labelledby="bravo" hidden><div>
+  <div id="stars" aria-hidden="true"></div>
+  <h2 id="bravo">Bravo !</h2>
+  <div id="list"></div>
+  <div id="btns"><button id="again" class="big" type="button">Rejouer</button><button id="other" class="big alt" type="button">Accueil</button></div>
+</div></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ---------- Dessins (repris de Cherche et trouve) : petites formes dans un carré de 100 × 100 ---------- */
+const K = '#2b1b3d', W = '#fff', G1 = '#8a93a8', G2 = '#c9d0de', BR = '#8c5229', BO = '#c98a57', GR = '#3fae52', GD = '#2c8a42', JA = '#ffc928';
+const e = (x, y, rx, ry, f, r = 0) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"${r ? ` transform="rotate(${r} ${x} ${y})"` : ''}/>`;
+const p = (d, f) => `<path d="${d}" fill="${f}"/>`;
+const l = (d, c = K, w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const b = (x, y, w, h, r, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const two = s => s + `<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`;             // copie en miroir
+const at = (x, y, k, s, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${s}</g>`;
+const tour = (n, s, a = 0) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${a + i * 360 / n} 50 50)">${s}</g>`).join('');
+const eye = (x, y, r = 4) => e(x, y, r, r * 1.15, K) + e(x + r * .3, y - r * .4, r * .35, r * .35, W);
+const lum = (x, y, rx, ry, r = -25) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".45" transform="rotate(${r} ${x} ${y})"/>`;
+const shade = (c, a) => '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(a < 0 ? v * (1 + a) : v + (255 - v) * a).toString(16).padStart(2, '0'); }).join('');
+const roue = (x, y, r) => e(x, y, r, r, K) + e(x, y, r * .5, r * .5, G2);
+const ETOILE = 'M50 8L62.500 35.500L92 39L70 59L76 89L50 74L24 89L30 59L8 39L37.500 35.500z';
+const eyes = (x, y, r = 5) => two(e(x, y, r, r * 1.15, K)) + e(x + 1.6, y - 2, r * .34, r * .34, W) + e(101.6 - x, y - 2, r * .34, r * .34, W);
+const smile = (y, w = 8) => l(`M${50 - w} ${y}Q${50 - w / 2} ${y + 6} 50 ${y}Q${50 + w / 2} ${y + 6} ${50 + w} ${y}`);
+const nose = (y, c = K, w = 7) => p(`M${50 - w} ${y}Q50 ${y - 5} ${50 + w} ${y}Q${50 + w * .5} ${y + 8} 50 ${y + 8}Q${50 - w * .5} ${y + 8} ${50 - w} ${y}z`, c);
+const ring = (n, R, r, f) => Array.from({ length: n }, (_, i) => e(+(50 + R * Math.cos(i * 6.2832 / n)).toFixed(1), +(52 + R * Math.sin(i * 6.2832 / n)).toFixed(1), r, r, f)).join('');
+const assis = (c, v, tete, plus = '') => () => plus + e(50, 74, 24, 20, c) + e(50, 77, 14, 14, v) + two(e(33, 90, 11, 6, c) + e(28, 70, 6, 11, c, 20)) + at(17, 0, .66, tete);
+const OBJ = {
+lion: ['le lion', 'm', '', assis('#f6b03c', '#ffe6b0', ring(12, 32, 12, '#b4491c') + e(50, 52, 33, 33, '#b4491c') + two(e(27, 30, 8, 8, '#f6b03c')) + e(50, 54, 27, 26, '#f9bd4a') + e(50, 66, 14, 10, '#ffe6b0') + eyes(39, 50) + nose(58, '#7a2b1a') + smile(69), l('M70 84Q90 84 86 66', '#f6b03c', 5) + e(86, 63, 6, 7, '#b4491c'))],
+chat: ['le chat', 'm', '', assis('#8a93a8', '#ffffff', two(p('M17 12Q34 16 44 30L18 48Q12 28 17 12z', '#6b7388') + p('M22 21Q31 23 36 31L23 40Q20 30 22 21z', '#ffb3c1')) + e(50, 56, 36, 31, '#8a93a8') + p('M46 26H54L52 40H48zM36 28L42 27L43 37zM64 28L58 27L57 37z', '#5a6176') + two(e(41, 68, 11, 9, W) + e(35, 52, 8, 9, '#c9f06a')) + two(e(35, 53, 3.5, 7, K)) + nose(60, '#f0708a', 5) + smile(70, 7), l('M70 86Q94 88 88 66', '#6b7388', 7))],
+ours: ['l’ourson', 'm', '', assis('#8c5229', '#e6b98a', two(e(23, 25, 13, 13, '#6f3f20') + e(23, 25, 7, 7, '#c98a57')) + e(50, 54, 36, 34, '#8c5229') + e(50, 67, 17, 14, '#e6b98a') + eyes(36, 49) + nose(60, K, 8) + smile(72))],
+loup: ['le loup', 'm', '', assis('#8a93a8', '#ffffff', two(p('M14 10Q32 16 42 30L18 46Q10 26 14 10z', '#6b7388') + p('M20 20Q29 23 34 31L22 38Q18 28 20 20z', K)) + p('M12 44Q24 24 50 26Q76 24 88 44Q80 74 50 90Q20 74 12 44z', '#8a93a8') + two(p('M12 44Q32 50 50 74V90Q20 74 12 44z', W)) + eyes(35, 50) + e(50, 84, 7, 6, K), p('M66 90Q98 92 92 58Q82 60 80 72Q76 80 64 82z', '#8a93a8') + p('M92 58Q82 60 80 70L93 70Q94 64 92 58z', W))],
+vache: ['la vache', 'f', '', assis('#ffffff', '#f7a9b6', two(p('M30 24Q17 22 20 8Q28 18 40 18z', '#e0c98c') + e(15, 38, 13, 8, '#2f2a3c', 18)) + p('M26 34Q28 16 50 16Q72 16 74 34L70 70H30z', W) + p('M26 34Q28 17 47 16Q52 36 42 54Q30 60 28 52z', '#2f2a3c') + e(50, 74, 27, 17, '#f7a9b6') + two(e(40, 72, 3.5, 5, '#b04a66')) + e(38, 43, 7, 8, W) + eyes(38, 44)) ],
+chien: ['le chien', 'm', '', assis('#f7e3c4', '#ffffff', e(50, 50, 32, 34, '#f7e3c4') + p('M50 16Q82 16 82 48Q82 62 72 60Q58 56 58 40Q58 24 50 16z', '#b06a35') + two(p('M26 20Q8 20 7 46Q7 66 17 68Q26 66 28 48Q30 34 34 26z', '#83461f')) + e(50, 67, 20, 15, W) + p('M43 74H57V84Q50 94 43 84z', '#f0607c') + eyes(37, 48) + nose(58, K, 9) + smile(73, 10), l('M70 82L86 66', '#b06a35', 7))],
+lapin: ['le lapin', 'm', '', assis('#efe8f2', '#ffffff', two(e(36, 25, 10, 25, '#efe8f2', -8) + e(36, 27, 5, 18, '#ffb0c4', -8)) + e(50, 63, 31, 28, '#f7f2fa') + two(e(29, 70, 6, 5, '#ffd0dc')) + p('M45 78H55V88Q50 90 45 88z', '#d9cfe2') + eyes(38, 58) + nose(67, '#f0708a', 5) + smile(76, 8))],
+singe: ['le singe', 'm', '', assis('#7d4526', '#f3bd8c', two(e(16, 50, 13, 14, '#7d4526') + e(17, 50, 7.5, 8.5, '#f3bd8c')) + e(50, 48, 34, 34, '#7d4526') + two(e(39, 46, 14, 15, '#f3bd8c')) + e(50, 66, 25, 17, '#f3bd8c') + eyes(39, 47) + l('M37 68Q50 80 63 68'), l('M72 86Q96 84 90 62Q84 54 80 62', '#7d4526', 5))],
+tigre: ['le tigre', 'm', '', assis('#ff9135', '#ffffff', two(e(23, 26, 12, 12, '#e8701f') + e(23, 26, 6, 6, '#ffd9b8')) + e(50, 54, 37, 34, '#ff9135') + p('M46 21H54L50 40zM33 24L41 22L42 35zM67 24L59 22L58 35zM13 50L28 54L13 60zM87 50L72 54L87 60z', K) + two(e(41, 69, 13, 11, W)) + eyes(36, 50) + nose(59, '#d94a5c', 7) + smile(71), l('M70 84Q92 86 88 64', '#ff9135', 7) + l('M88 66L88 64', K, 7))],
+panda: ['le panda', 'm', '', assis('#2f2a3c', '#ffffff', two(e(22, 24, 13, 13, '#2f2a3c')) + e(50, 54, 38, 34, W) + two(e(34, 50, 10, 13, '#2f2a3c', 25)) + two(e(36, 49, 4.5, 5, W) + e(36.5, 50, 2.8, 3.4, K)) + nose(62, K, 6) + smile(73))],
+poule: ['la poule', 'f', '', () => l('M44 84V92M58 84V92M38 93H48M53 93H63', '#ff8a1f', 4) + p('M10 34Q16 56 34 54Q58 52 60 28Q84 30 84 56Q82 86 50 86Q18 84 10 34z', '#f3ece4') + p('M34 60Q52 54 62 64Q54 78 40 74z', '#d9cbbd') + e(71, 28, 15, 15, '#f3ece4') + p('M60 16Q60 4 67 10Q72 0 76 10Q84 6 82 18Q72 12 60 16z', '#e8323c') + p('M85 26L97 31L85 35z', '#ff9d2e') + e(82, 42, 5, 7, '#e8323c') + eye(75, 26, 3.4)],
+hibou: ['le hibou', 'm', '', () => two(p('M20 10Q34 14 44 24L20 42z', '#8a5630') + e(40, 93, 8, 4, '#ffb02e')) + p('M16 52Q16 20 50 20Q84 20 84 52Q84 94 50 94Q16 94 16 52z', '#a86c3d') + e(50, 78, 22, 15, '#f1cf9a') + two(e(34, 46, 17, 17, '#f9e6c3') + e(34, 46, 11, 11, '#ffc02e')) + eyes(35, 46, 6) + p('M43 53Q50 49 57 53L50 67z', '#f0762a')],
+crabe: ['le crabe', 'm', 'ROB', (c, d) => two(l('M26 66L8 64M26 74L10 82M32 80L22 92M28 54Q12 48 16 34', d, 5) + p('M16 38Q0 28 8 12L16 22L24 8Q34 24 16 38z', c)) + e(50, 64, 32, 23, c) + two(l('M42 44V32', d, 4) + e(42, 29, 8, 8, W)) + eyes(43, 30, 3.8) + l('M40 68Q50 78 60 68')],
+cochon: ['le cochon', 'm', '', assis('#ffa9c0', '#ffc9d8', two(p('M18 18Q36 16 42 30L25 44Q15 32 18 18z', '#ef7fa0')) + e(50, 54, 36, 33, '#ffa9c0') + e(50, 62, 17, 12, '#ef7fa0') + two(e(44, 62, 3.4, 5, '#a63a60')) + eyes(34, 46) + l('M42 79Q50 85 58 79'))],
+girafe: ['la girafe', 'f', '', assis('#f7c351', '#ffe2a6', two(l('M41 28L38 12', '#c98a2e', 5) + e(38, 11, 5, 5, '#7a4420') + e(21, 36, 13, 7, '#f7c351', 20)) + p('M29 36Q30 20 50 20Q70 20 71 36Q69 52 66 66H34Q31 52 29 36z', '#f7c351') + p('M43 21Q50 19 57 21Q58 32 50 33Q42 32 43 21zM29 38Q37 36 36 45Q35 52 31 48zM71 38Q63 36 64 45Q65 52 69 48z', '#b8692a') + e(50, 74, 24, 17, '#ffe2a6') + two(e(42, 70, 3, 4, '#8a4a22')) + smile(80, 9) + eyes(39, 50))],
+mouton: ['le mouton', 'm', '', () => two(b(30, 74, 10, 18, 4, '#4a3f55')) + tour(10, e(50, 24, 14, 14, '#fbf5ea')) + e(50, 50, 28, 28, '#fbf5ea') + two(e(26, 46, 11, 6, '#4a3f55', -15)) + p('M34 44Q34 32 50 32Q66 32 66 44Q65 72 50 74Q35 72 34 44z', '#5d5069') + two(e(42, 48, 5.5, 6.5, W)) + eyes(42.5, 49, 3.3) + e(50, 30, 13, 9, '#fbf5ea') + l('M45 65Q50 69 55 65')],
+canard: ['le canard', 'm', '', () => p('M16 56Q8 48 10 40Q30 52 46 50Q50 46 50 40Q92 44 86 70Q80 88 52 88Q20 88 16 56z', '#a06b48') + p('M34 60Q58 50 72 64Q60 80 42 74z', '#7c4f33') + p('M50 50Q52 40 50 30Q50 10 68 10Q86 12 84 32Q82 44 86 56Q66 60 50 50z', '#1f9a63') + p('M51 46Q66 54 84 46L86 54Q66 62 50 53z', W) + p('M83 24Q98 24 98 32Q92 38 82 35z', '#ffb02e') + eye(73, 25)],
+renard: ['le renard', 'm', '', assis('#f4722b', '#ffffff', two(p('M14 10Q32 16 42 30L18 46Q10 26 14 10z', '#d9531e') + p('M20 20Q29 23 34 31L22 38Q18 28 20 20z', K)) + p('M12 44Q24 24 50 26Q76 24 88 44Q80 74 50 90Q20 74 12 44z', '#f4722b') + two(p('M12 44Q32 50 50 74V90Q20 74 12 44z', W)) + eyes(35, 50) + e(50, 84, 7, 6, K), p('M66 90Q98 92 92 58Q82 60 80 72Q76 80 64 82z', '#f4722b') + p('M92 58Q82 60 80 70L93 70Q94 64 92 58z', W))],
+tortue: ['la tortue', 'f', '', () => e(82, 58, 13, 12, '#7cc95c') + eye(86, 55, 3.4) + b(22, 72, 16, 18, 7, '#7cc95c') + b(56, 72, 16, 18, 7, '#7cc95c') + p('M8 76L18 70L18 80z', '#7cc95c') + p('M12 76Q12 32 46 32Q80 32 80 76z', '#3a8f56') + p('M46 38L60 48L56 64H36L32 48z', '#6cbf6a') + l('M46 38V32M60 48L70 44M56 64L62 76M36 64L30 76M32 48L22 44', '#6cbf6a', 3) + b(9, 71, 74, 8, 4, '#c98a3e')],
+oiseau: ['l’oiseau', 'm', 'BRJ', (c, d) => l('M46 78V90M56 78V90', '#ff8a1f', 4) + p('M4 42L28 46L26 60z', d) + e(50, 56, 32, 25, c) + e(58, 64, 18, 15, W) + p('M26 48Q48 40 54 60Q38 74 26 48z', d) + e(68, 38, 18, 17, c) + eye(73, 35) + p('M84 34L98 40L84 46z', '#ff9d2e'), 1],
+elephant: ['l’éléphant', 'm', '', assis('#9db0c8', '#c3d0e0', two(e(19, 46, 19, 25, '#7f93ad') + e(21, 47, 12, 17, '#f2a9b8')) + e(50, 46, 27, 29, '#9db0c8') + two(p('M35 66Q32 80 24 80Q32 86 41 70z', W)) + p('M39 52Q41 72 41 82Q42 95 55 94Q66 93 65 83L57 83Q57 87 54 86Q52 85 53 78Q58 64 61 52z', '#8ba0ba') + eyes(37, 45))],
+grenouille: ['la grenouille', 'f', '', assis('#5cc455', '#b9ea8f', two(e(29, 29, 15, 15, '#4cae4a') + e(29, 28, 10, 10, W)) + e(50, 59, 40, 29, '#5cc455') + e(50, 74, 28, 12, '#b9ea8f') + eyes(30, 29, 5.5) + l('M24 61Q50 82 76 61', '#1f6430', 3.5))],
+pingouin: ['le pingouin', 'm', '', () => two(p('M22 46Q6 58 10 76Q22 72 30 62z', '#262b4a') + e(36, 91, 12, 5, '#ff9d2e')) + p('M20 56Q18 8 50 8Q82 8 80 56Q80 90 50 90Q20 90 20 56z', '#343a62') + e(50, 68, 23, 21, W) + two(e(40, 38, 12, 14, W)) + eyes(41, 38, 4.5) + p('M40 46Q50 40 60 46Q54 56 50 56Q46 56 40 46z', '#ff9d2e')],
+perroquet: ['le perroquet', 'm', 'RVB', (c, d) => p('M42 70L34 98L50 92L56 74z', '#2f7de0') + p('M28 40Q28 8 54 8Q80 10 76 40Q74 80 50 80Q28 76 28 40z', c) + p('M30 44Q50 40 48 76Q30 72 30 44z', d) + p('M31 54Q46 54 47 74Q32 70 31 54z', JA) + e(64, 28, 11, 11, W) + eye(65, 27) + p('M73 26Q92 26 84 46Q80 38 72 38z', '#3a3350')],
+escargot: ['l’escargot', 'm', 'OBP', (c, d, t) => p('M6 88Q4 78 18 78H62Q70 76 70 56Q72 42 84 44Q96 48 92 66Q88 88 70 88z', '#f0cf9a') + l('M80 44L76 28M88 45L90 28', '#f0cf9a', 4) + e(76, 27, 4, 4, K) + e(90, 27, 4, 4, K) + e(42, 54, 29, 29, c) + l('M42 54Q48 48 50 56Q48 68 36 64Q26 54 36 42Q54 34 62 52', t, 5)],
+papillon: ['le papillon', 'm', 'OBPV', (c, d, t) => two(p('M50 50Q30 6 10 16Q-2 34 18 50Q34 58 50 52z', c) + p('M50 52Q20 52 16 72Q20 92 36 84Q48 74 50 56z', d) + e(22, 30, 8, 8, t) + e(29, 72, 6, 6, t) + l('M50 32Q46 18 38 14', K, 2.5)) + e(50, 52, 5, 24, K), 1],
+coccinelle: ['la coccinelle', 'f', 'RJO', c => e(50, 24, 18, 14, K) + l('M42 14L36 4M58 14L64 4', K, 3) + e(43, 22, 4, 4, W) + e(57, 22, 4, 4, W) + e(50, 58, 36, 34, c) + l('M50 26V92', K, 4) + two(e(32, 46, 6.5, 6.5, K) + e(28, 66, 6, 6, K) + e(41, 76, 5.5, 5.5, K))],
+chenille: ['la chenille', 'f', 'VJP', (c, d) => [14, 30, 46, 62].map((x, i) => e(x, i % 2 ? 72 : 78, 12, 12, i % 2 ? d : c) + l(`M${x} 88V93`, K, 4)).join('') + e(78, 58, 17, 17, c) + l('M72 42L68 30M84 42L88 30', K, 3) + e(68, 29, 4, 4, '#e8323c') + e(88, 29, 4, 4, '#e8323c') + eye(73, 55) + eye(85, 55) + l('M74 66Q79 70 84 66')],
+ecureuil: ['l’écureuil', 'm', '', () => p('M34 88Q4 84 8 48Q10 18 36 20Q50 26 40 40Q30 44 34 56z', '#b4511f') + e(52, 70, 20, 22, '#d86d2c') + e(56, 74, 11, 14, '#ffe0bd') + p('M50 20L54 32L44 34zM74 20L68 32L78 34z', '#d86d2c') + e(61, 42, 19, 17, '#d86d2c') + eye(67, 40) + e(79, 45, 3, 3, K) + e(74, 64, 7, 8, '#8c5229') + p('M65 60Q74 50 83 60z', '#5a3216') + e(52, 91, 14, 5, '#b4511f')],
+araignee: ['l’araignée', 'f', '', () => two(l('M40 50L20 34L8 44M38 56L16 52L4 64M38 64L18 70L10 86M42 70L28 84L26 94', K, 4)) + e(50, 60, 24, 22, '#5b4a78') + e(50, 36, 15, 13, '#5b4a78') + two(e(43, 34, 5, 6, W)) + eyes(44, 35, 2.6) + e(50, 64, 7, 10, '#e8323c')],
+serpent: ['le serpent', 'm', 'VOM', (c, d) => l('M10 86Q30 96 44 84Q60 70 40 62Q20 52 36 38Q52 26 66 32', c, 15) + l('M14 87Q30 93 42 82M42 58Q26 50 40 40', d, 4) + e(72, 30, 17, 13, c) + eye(76, 26) + l('M88 33L97 33M97 33L99 29', '#e8323c', 2.5)],
+herisson: ['le hérisson', 'm', '', () => p('M8 78L4 66L14 66L8 52L20 54L18 38L30 44L34 28L44 38L54 26L58 40L70 36L68 60L64 84H14z', '#7a4a2c') + p('M52 58Q70 46 78 62L96 72Q92 86 60 86H46z', '#f0c795') + e(95, 72, 4.5, 4.5, K) + eye(76, 66, 3.4) + e(28, 88, 7, 4, '#f0c795') + e(60, 88, 7, 4, '#f0c795')],
+abeille: ['l’abeille', 'f', '', () => e(40, 28, 13, 20, '#cdeef8', -25) + e(60, 28, 13, 20, '#dff5fb', 15) + p('M10 58L20 52V66z', K) + e(48, 60, 32, 24, JA) + p('M36 38Q30 60 36 82L46 84Q40 60 46 36zM58 38Q54 60 58 82L67 78Q64 60 66 42z', K) + eye(73, 55, 4) + l('M70 38Q74 26 82 26', K, 2.5) + l('M68 68Q73 70 76 66', K, 2.5), 1],
+baleine: ['la baleine', 'f', '', () => l('M34 20Q32 8 22 10M34 20Q36 8 46 10', '#8fd8ee', 5) + p('M92 24Q96 40 84 46Q86 88 44 88Q4 88 4 58Q6 28 36 28Q62 30 70 52Q74 46 70 40Q58 38 58 24Q70 22 76 32Q82 20 92 24z', '#3f78c4') + p('M5 64Q34 74 62 70Q56 88 40 88Q8 86 5 64z', '#cfe3f7') + eye(26, 52, 4.4) + l('M6 64Q18 68 26 64', K, 2.5)],
+poisson: ['le poisson', 'm', 'OBJV', (c, d, t) => p('M30 50L4 26Q12 50 4 76z', d) + p('M44 26Q58 8 72 28zM46 74Q56 90 66 72z', d) + e(58, 50, 38, 27, c) + p('M44 27Q36 50 44 73L54 76Q46 50 54 23z', t) + e(79, 43, 7, 7, W) + e(81, 43, 4, 4, K) + l('M84 60Q88 60 92 57')],
+croco: ['le crocodile', 'm', '', () => p('M2 66Q18 52 34 54Q60 48 66 50L96 58Q99 66 92 68L64 72Q60 82 30 80Q14 80 2 66z', '#4aa564') + p('M20 56L26 46L32 54L38 44L44 52L50 43L56 51z', '#2c8a42') + p('M66 66L69 73L73 65L77 72L81 65L85 71L89 65z', W) + e(66, 47, 8, 8, '#4aa564') + eye(67, 45, 3.6) + b(28, 74, 12, 14, 5, '#3a9355') + b(50, 74, 12, 14, 5, '#3a9355')],
+dino: ['le dinosaure', 'm', 'VOMB', (c, d, t) => p('M34 44L26 30L42 32L40 18L54 24L56 10L66 18z', JA) + p('M4 84Q24 78 28 56Q38 34 54 30Q52 8 74 8Q96 10 96 24Q94 34 76 34Q76 56 72 88H58L56 74H44L42 88H28L26 82Q14 88 4 84z', c) + p('M62 40Q74 40 75 44Q74 60 72 74Q56 72 62 40z', t) + eye(75, 18, 3.6) + l('M82 28L94 27', d, 3) + l('M72 50L82 54', c, 6)],
+miel: ['le pot de miel', 'm', '', () => p('M22 30Q8 60 22 88Q50 98 78 88Q92 60 78 30z', '#ffb52e') + b(18, 16, 64, 16, 7, '#c9741a') + b(24, 50, 52, 24, 6, '#fff3cf') + p('M50 54L58 58V66L50 70L42 66V58z', '#ffb52e') + p('M30 31Q34 46 40 31z', '#ffe08a')],
+pain: ['la baguette', 'f', '', () => `<g transform="rotate(-32 50 50)">${b(0, 36, 100, 28, 14, '#d98c3a')}${b(4, 38, 92, 14, 7, '#eeb05c')}${l('M18 42L28 58M36 42L46 58M54 42L64 58M72 42L82 58', '#ffe2ae', 5)}</g>`],
+lait: ['la bouteille de lait', 'f', '', () => p('M38 8H62V26Q76 36 76 50V86Q76 94 66 94H34Q24 94 24 86V50Q24 36 38 26z', '#cfe6f2') + p('M28 48H72V84Q72 90 66 90H34Q28 90 28 84z', W) + b(35, 4, 30, 11, 4, '#2f7de0') + b(32, 58, 36, 18, 5, '#2f7de0')],
+mais: ['le maïs', 'm', '', () => e(50, 44, 20, 38, '#ffd23e') + [22, 32, 42, 52, 62].map(y => [36, 45, 55, 64].map(x => e(x, y, 3.4, 3.6, '#f0a91c')).join('')).join('') + two(p('M50 96Q18 88 20 38Q40 56 50 96z', GR)) + p('M50 96Q36 78 50 56Q64 78 50 96z', GD)],
+pomme: ['la pomme', 'f', 'RVJ', (c, d) => p('M50 30Q30 16 16 32Q4 56 24 82Q36 96 50 88Q64 96 76 82Q96 56 84 32Q70 16 50 30z', c) + p('M84 32Q96 56 76 82Q64 96 50 88Q82 76 74 24Q80 26 84 32z', d) + l('M50 32Q48 18 54 8', '#6b3d1e', 5) + p('M54 20Q62 4 80 8Q74 24 54 20z', GR) + lum(28, 42, 6, 11)],
+poire: ['la poire', 'f', 'VJ', (c, d) => l('M52 20Q50 10 56 4', '#6b3d1e', 5) + p('M50 18Q66 18 66 38Q68 48 78 58Q88 92 50 94Q12 92 22 58Q32 48 34 38Q34 18 50 18z', c) + p('M66 38Q68 48 78 58Q88 92 50 94Q72 80 60 50z', d) + lum(34, 66, 6, 12, 15)],
+glace: ['la glace', 'f', 'PVBJ', (c, d) => p('M28 48H72L50 98z', '#e8a850') + l('M36 50L58 80M50 50L64 68M64 50L42 80M50 50L36 68', '#b8722a', 2.5) + e(50, 32, 26, 26, c) + p('M24 40Q30 60 38 48Q46 62 54 48Q64 62 76 40z', c) + lum(40, 22, 5, 9, 35)],
+pizza: ['la pizza', 'f', '', () => p('M50 96L8 26Q50 4 92 26z', '#ffd45c') + p('M8 26Q50 4 92 26L88 34Q50 14 12 34z', '#c97a32') + e(38, 42, 9, 9, '#d93a2b') + e(63, 44, 9, 9, '#d93a2b') + e(50, 67, 8, 8, '#d93a2b') + e(50, 32, 4, 4, K) + e(48, 53, 3, 3, GD) + e(56, 58, 3, 3, GD)],
+fraise: ['la fraise', 'f', '', () => p('M50 94Q8 66 14 36Q30 20 50 26Q70 20 86 36Q92 66 50 94z', '#e8323c') + p('M50 8L56 22L78 18L68 34L50 30L32 34L22 18L44 22z', GD) + [[30, 46], [50, 44], [70, 46], [40, 60], [60, 60], [50, 76]].map(([x, y]) => e(x, y, 2.6, 4, '#ffe08a')).join('')],
+banane: ['la banane', 'f', '', () => p('M20 12L30 10Q34 58 90 66L92 76Q60 98 32 72Q14 52 20 12z', '#ffd23e') + p('M22 30Q30 70 91 72L92 76Q60 98 32 72Q20 56 22 30z', '#efb41f') + p('M19 6L30 5L31 16L20 18zM88 64L96 68L93 78L88 76z', '#6b3d1e')],
+cerise: ['les cerises', 'x', '', () => l('M30 62Q36 26 62 10Q64 40 70 58', GD, 4) + p('M62 10Q84 2 94 18Q78 30 62 10z', GR) + e(28, 72, 20, 20, '#d9182b') + e(70, 74, 20, 20, '#e8323c') + lum(22, 66, 4, 7) + lum(64, 68, 4, 7)],
+raisin: ['le raisin', 'm', 'MV', (c, d) => l('M50 26V6', '#6b3d1e', 5) + p('M50 16Q70 0 84 14Q74 32 50 16z', GR) + [[28, 34], [50, 32], [72, 34], [38, 50], [61, 50], [50, 66], [32, 64], [68, 64], [41, 80], [58, 80]].map(([x, y], i) => e(x, y, 12, 12, i % 2 ? d : c) + lum(x - 4, y - 4, 2.5, 4)).join('')],
+citron: ['le citron', 'm', '', () => p('M6 56Q14 50 18 42Q34 18 62 26Q76 30 82 42Q92 44 94 52Q88 58 84 66Q66 88 38 80Q22 76 18 64Q12 62 6 56z', '#ffe03a') + p('M94 52Q88 58 84 66Q66 88 38 80Q74 74 82 42Q92 44 94 52z', '#f3c31c') + lum(38, 42, 5, 11, 60)],
+tomate: ['la tomate', 'f', '', () => e(50, 58, 40, 34, '#ef4030') + p('M90 58Q90 92 50 92Q82 80 78 34Q90 44 90 58z', '#cc2a22') + p('M50 12L55 24L76 22L62 34L66 46L50 37L34 46L38 34L24 22L45 24z', GD) + lum(26, 52, 5, 10)],
+gateau: ['le gâteau', 'm', 'PBV', (c, d, t) => e(50, 88, 46, 6, G2) + b(10, 48, 80, 38, 8, '#f3c98a') + p('M10 56Q10 46 18 46H82Q90 46 90 56V62Q82 74 74 62Q66 76 58 62Q50 76 42 62Q34 76 26 62Q18 74 10 62z', c) + b(47, 22, 6, 25, 2, W) + b(27, 26, 6, 21, 2, W) + b(67, 26, 6, 21, 2, W) + [30, 50, 70].map((x, i) => p(`M${x} ${i === 1 ? 6 : 10}Q${x + 7} ${i === 1 ? 18 : 22} ${x} ${i === 1 ? 21 : 25}Q${x - 7} ${i === 1 ? 18 : 22} ${x} ${i === 1 ? 6 : 10}z`, '#ff9a1f')).join('')],
+bonbon: ['le bonbon', 'm', 'RBVM', (c, d, t) => p('M28 50L4 30Q10 50 4 70zM72 50L96 30Q90 50 96 70z', d) + e(50, 50, 26, 24, c) + l('M40 30Q52 50 40 70M58 30Q70 50 58 70', t, 5)],
+ananas: ['l’ananas', 'm', '', () => p('M50 38L30 26L38 24L28 10L42 16L50 2L58 16L72 10L62 24L70 26z', GR) + e(50, 64, 26, 31, '#f7a823') + l('M30 48L68 86M26 62L54 92M42 36L75 70M70 48L32 86M74 62L46 92M58 36L25 70', '#c9741a', 2.5)],
+carotte: ['la carotte', 'f', '', () => p('M36 34Q22 14 34 6Q42 14 44 24Q46 4 58 4Q60 18 54 26Q66 14 74 22Q70 34 62 36z', GR) + p('M28 38Q50 26 70 38Q68 70 50 97Q32 70 28 38z', '#ff8a2b') + l('M31 50H44M68 58H56M38 70H48', '#d96613', 3.5)],
+champignon: ['le champignon', 'm', 'ROM', (c, d) => p('M36 50H64Q62 74 70 88Q50 98 30 88Q38 74 36 50z', '#fff3df') + p('M6 54Q8 12 50 10Q92 12 94 54Q50 66 6 54z', c) + e(50, 26, 9, 7, W) + e(26, 42, 8, 7, W) + e(74, 42, 8, 7, W) + e(50, 48, 6, 4, W)],
+citrouille: ['la citrouille', 'f', '', () => l('M50 26Q48 14 58 8', GD, 7) + two(e(24, 58, 20, 30, '#e8701f')) + two(e(38, 58, 18, 33, '#f78a2b')) + e(50, 58, 13, 34, '#ffa045')],
+fromage: ['le fromage', 'm', '', () => p('M6 52L74 16Q94 28 94 52z', '#ffe07a') + p('M6 52H94V84H6z', '#ffc42e') + e(28, 68, 9, 8, '#e79a12') + e(60, 62, 7, 6, '#e79a12') + e(78, 75, 6, 6, '#e79a12') + e(64, 36, 8, 4, '#efb41f')],
+croissant: ['le croissant', 'm', '', () => p('M6 76Q2 34 38 22Q70 14 94 44Q98 60 88 62Q74 46 58 52Q40 56 34 74Q22 90 6 76z', '#e09a42') + l('M22 34Q32 46 30 66M42 22Q50 36 46 52M66 22Q68 36 64 48', '#b86f22', 4) + lum(30, 38, 4, 9, 40)],
+sucette: ['la sucette', 'f', 'RBVO', (c, d, t) => l('M50 50V97', G2, 6) + e(50, 34, 30, 30, c) + l('M50 34Q56 28 58 36Q56 46 46 44Q36 36 44 24Q58 16 68 30Q72 48 56 56', W, 5)],
+pasteque: ['la pastèque', 'f', '', () => p('M4 34H96Q92 86 50 88Q8 86 4 34z', GD) + p('M10 34H90Q86 78 50 80Q14 78 10 34z', '#d9f2b0') + p('M15 34H85Q80 71 50 73Q20 71 15 34z', '#f2465a') + [[32, 46], [50, 50], [68, 46], [42, 61], [59, 61]].map(([x, y]) => e(x, y, 2.6, 4.2, K)).join('')],
+aubergine: ['l’aubergine', 'f', '', () => p('M62 24Q84 34 88 62Q88 92 58 92Q22 90 12 66Q26 72 38 56Q48 36 62 24z', '#6b3aa8') + p('M58 14Q74 6 80 18Q86 30 78 42Q70 34 60 38Q50 34 48 26z', GR) + l('M70 16L78 4', GD, 6) + lum(76, 62, 5, 13, -10)],
+cle: ['la clé', 'f', '', () => `<g transform="rotate(-38 50 50)">${b(36, 44, 62, 12, 4, '#f2ab1d')}${b(74, 52, 8, 18, 2, '#f2ab1d')}${b(88, 52, 8, 14, 2, '#f2ab1d')}${e(22, 50, 24, 24, '#ffc928')}${e(20, 50, 10, 10, '#a86d08')}</g>`],
+sac: ['le sac à dos', 'm', 'VBRP', (c, d, t) => `<path d="M38 18Q38 4 50 4Q62 4 62 18" fill="none" stroke="${d}" stroke-width="6"/>` + two(b(8, 50, 16, 32, 7, d)) + p('M18 40Q18 14 50 14Q82 14 82 40V84Q82 94 72 94H28Q18 94 18 84z', c) + b(28, 54, 44, 30, 7, t) + b(28, 54, 44, 10, 5, d) + b(45, 60, 10, 10, 3, JA)],
+cube: ['le cube', 'm', 'BRVJ', (c, d, t) => p('M50 6L90 26L50 46L10 26z', t) + p('M10 26L50 46V96L10 74z', c) + p('M90 26L50 46V96L90 74z', d) + `<g fill="#fff" transform="matrix(.42 .2 0 .42 12 36)">${p(ETOILE, W)}</g>`],
+scie: ['la scie', 'f', 'ORB', (c, d) => p('M34 30L98 44L96 56L34 66z', G2) + p('M34 66L40 74L44 65L50 73L54 63L60 71L65 62L70 69L75 60L80 67L85 58L90 64L96 56z', G2) + `<path d="M36 26Q4 20 6 48Q8 78 38 70z" fill="${c}"/>` + e(22, 48, 7, 12, W)],
+tasse: ['la tasse', 'f', 'RBJV', (c, d, t) => l('M74 44Q94 42 92 58Q90 74 70 72', d, 7) + p('M14 34H78V66Q76 90 46 90Q16 90 14 66z', c) + e(46, 34, 32, 8, d) + e(46, 35, 26, 5, '#6b3d1e') + p('M46 60L51 54Q60 54 57 64L46 74L35 64Q32 54 41 54z', t) + l('M36 20Q30 14 36 6M54 20Q48 14 54 6', G2, 4)],
+lampe: ['la lampe', 'f', 'JRB', (c, d, t) => b(46, 48, 8, 40, 2, G1) + e(50, 90, 26, 6, '#6b7388') + p('M32 10H68L88 54H12z', c) + p('M56 10H68L88 54H66z', d) + e(50, 54, 38, 5, t)],
+livre: ['le livre', 'm', 'BRVM', (c, d) => p('M16 14Q16 6 26 6H84V80H26Q16 80 16 88z', c) + p('M16 88Q16 80 26 80H84V94H26Q16 94 16 88z', W) + p('M16 14Q16 6 26 6H30V80H26Q16 80 16 88z', d) + b(40, 20, 34, 18, 3, '#fff3cf') + l('M46 29H68', d, 3)],
+balai: ['le balai', 'm', '', () => l('M70 4L44 58', BO, 7) + p('M30 52L58 64Q56 84 48 96L8 78Q24 70 30 52z', '#f0b840') + l('M34 66L22 82M44 70L36 88', '#c98a1c', 3) + l('M31 54L57 65', '#e8323c', 6)],
+botte: ['la botte', 'f', 'JRV', (c, d) => p('M26 6H62V54Q92 58 94 76V86H26z', c) + p('M26 84H95V94H26z', d) + b(22, 6, 44, 11, 5, d) + lum(38, 36, 4, 14, 0)],
+robot: ['le robot', 'm', 'BVO', (c, d, t) => l('M50 16V6', G1, 4) + e(50, 6, 5, 5, '#e8323c') + b(24, 14, 52, 34, 8, c) + e(38, 30, 7, 7, W) + e(62, 30, 7, 7, W) + e(38, 30, 3, 3, K) + e(62, 30, 3, 3, K) + b(40, 40, 20, 4, 2, K) + b(28, 52, 44, 30, 6, d) + b(36, 58, 28, 14, 3, t) + two(b(12, 54, 12, 24, 6, G1) + b(32, 82, 14, 12, 3, K))],
+savon: ['le savon', 'm', 'PVB', (c, d, t) => b(10, 46, 80, 42, 18, d) + b(10, 40, 80, 40, 18, c) + e(50, 60, 24, 11, t) + e(24, 28, 11, 11, '#bfeaf7') + e(44, 16, 8, 8, '#bfeaf7') + e(66, 26, 13, 13, '#bfeaf7') + lum(62, 21, 3, 5) + lum(21, 25, 2.5, 4)],
+peigne: ['le peigne', 'm', 'MRO', (c, d) => b(6, 28, 88, 20, 8, c) + [10, 20, 30, 40, 50, 60, 70, 80].map(x => b(x, 42, 6, 32, 3, d)).join('')],
+crayon: ['le crayon', 'm', 'JBRV', (c, d) => `<g transform="rotate(40 50 50)">${b(38, 14, 24, 60, 0, c)}${b(54, 14, 8, 60, 0, d)}${b(38, 0, 24, 12, 5, '#ff8fb0')}${b(38, 9, 24, 7, 0, G2)}${p('M38 74H62L50 100z', '#ffe0b0')}${p('M45 89H55L50 100z', K)}</g>`],
+valise: ['la valise', 'f', 'RBOV', (c, d) => `<path d="M36 26V14H64V26" fill="none" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>` + b(6, 24, 88, 64, 10, c) + b(20, 24, 9, 64, 0, d) + b(71, 24, 9, 64, 0, d) + e(50, 54, 12, 12, W) + p(ETOILE, 'none') + at(41, 45, .18, p(ETOILE, '#ffb020'))],
+bonnet: ['le bonnet', 'm', 'RBV', (c, d, t) => p('M14 66Q14 20 50 20Q86 20 86 66z', c) + l('M34 26L28 64M50 22V64M66 26L72 64', d, 4) + b(8, 62, 84, 22, 10, t) + e(50, 16, 13, 13, W)],
+ballon: ['le ballon', 'm', 'RBV', (c, d) => e(50, 52, 41, 41, W) + p('M50 52Q30 40 26 18Q44 6 62 13Q62 34 50 52zM50 52Q72 46 88 36Q98 60 82 79Q64 72 50 52zM50 52Q46 76 34 90Q12 80 9 58Q28 60 50 52z', c) + e(50, 52, 6, 6, d) + lum(34, 28, 5, 10, 40)],
+cadeau: ['le cadeau', 'm', 'RBVM', (c, d) => b(12, 42, 76, 50, 5, c) + b(6, 30, 88, 18, 5, d) + b(43, 30, 14, 62, 0, JA) + two(p('M50 30Q22 30 26 14Q38 4 50 30z', JA)) + e(50, 28, 7, 6, '#efa91c')],
+cloche: ['la cloche', 'f', '', () => e(50, 86, 10, 9, '#a86d08') + p('M50 10Q78 12 78 48Q80 70 94 82H6Q20 70 22 48Q22 12 50 10z', '#ffc928') + p('M56 11Q78 14 78 48Q80 70 94 82H68Q72 40 56 11z', '#efa91c') + two(p('M50 14Q28 18 26 4Q38 -4 50 14z', '#e8323c')) + e(50, 13, 6, 5, '#b31b2a')],
+reveil: ['le réveil', 'm', 'RBV', (c, d) => l('M26 82L18 94M74 82L82 94', K, 7) + two(e(24, 18, 15, 11, d, -40)) + e(50, 54, 38, 38, c) + e(50, 54, 29, 29, W) + l('M50 54V34M50 54L64 62', K, 5) + e(50, 54, 4, 4, '#e8323c')],
+bougie: ['la bougie', 'f', 'RMB', (c, d) => p('M50 4Q66 24 50 36Q34 24 50 4z', '#ff9a1f') + p('M50 16Q58 26 50 34Q42 26 50 16z', '#ffe98a') + l('M50 34V42', K, 3) + b(34, 42, 32, 44, 5, c) + p('M34 47Q34 42 39 42H61Q66 42 66 47V56Q60 66 56 56Q50 64 46 56Q40 72 34 58z', shade(c, .3)) + e(50, 88, 34, 6, '#d99a2e')],
+toupie: ['la toupie', 'f', 'RVM', (c, d) => b(46, 6, 8, 26, 4, BR) + p('M10 44Q50 20 90 44Q84 66 50 96Q16 66 10 44z', c) + p('M12 50Q50 64 88 50L82 60Q50 74 18 60z', JA) + e(50, 38, 24, 7, d)],
+chapeau: ['le chapeau', 'm', 'JOP', (c, d, t) => e(50, 74, 48, 14, d) + e(50, 70, 48, 13, c) + p('M24 68Q22 24 50 24Q78 24 76 68Q50 78 24 68z', t) + p('M24 58Q50 68 76 58V69Q50 79 24 69z', '#e8323c')],
+casquette: ['la casquette', 'f', 'BRV', (c, d) => p('M12 66Q10 24 46 24Q80 24 80 62z', c) + p('M46 24Q80 24 80 62H56Q60 40 46 24z', d) + p('M50 60Q90 56 99 74Q70 82 12 68V60z', d) + e(46, 23, 6, 4, d)],
+chaussette: ['la chaussette', 'f', 'RBVM', (c, d, t) => p('M30 8H64V54Q86 62 88 76Q88 92 70 92H46Q30 90 30 70z', c) + p('M30 26H64V36H30zM30 46H64V54L65 56H30z', t) + p('M88 76Q88 92 70 92Q66 76 80 64Q88 70 88 76z', d) + b(26, 6, 42, 13, 5, d)],
+lunettes: ['les lunettes', 'x', 'RBV', c => l('M6 40L2 34M94 40L98 34', c, 6) + `<g stroke="${c}" stroke-width="8" fill="#3b4a6b"><circle cx="27" cy="54" r="20"/><circle cx="73" cy="54" r="20"/></g>` + l('M46 50Q50 46 54 50', c, 7) + lum(20, 46, 4, 8, 35) + lum(66, 46, 4, 8, 35)],
+parapluie: ['le parapluie', 'm', 'RBJM', (c, d, t) => l('M50 40V82Q50 94 62 92Q70 90 68 80', BR, 6) + p('M4 52Q8 10 50 10Q92 10 96 52Q88 42 80 52Q72 42 64 52Q50 40 36 52Q28 42 20 52Q12 42 4 52z', c) + p('M36 52Q36 24 50 10Q64 24 64 52Q50 40 36 52z', t) + l('M50 10V4', BR, 5)],
+tambour: ['le tambour', 'm', 'RBV', (c, d) => p('M10 40H90V74Q90 90 50 90Q10 90 10 74z', c) + l('M12 46L30 84L50 50L70 84L88 46', JA, 4) + e(50, 40, 40, 13, W) + l('M22 10L48 36M82 12L58 36', BO, 5) + e(49, 37, 5, 5, BR) + e(57, 37, 5, 5, BR)],
+guitare: ['la guitare', 'f', 'ORB', (c, d) => `<g transform="rotate(35 50 50)">${b(45, -8, 10, 56, 2, '#5a3216')}${b(41, -14, 18, 13, 3, K)}${p('M50 38Q72 36 68 54Q64 60 76 72Q82 102 50 102Q18 102 24 72Q36 60 32 54Q28 36 50 38z', c)}${e(50, 66, 11, 11, K)}${b(38, 85, 24, 5, 2, K)}${l('M47 0V86M53 0V86', '#ffe9c0', 1.4)}</g>`],
+trompette: ['la trompette', 'f', '', () => p('M66 40Q84 36 96 18V82Q84 64 66 60z', '#ffc928') + b(6, 44, 66, 11, 5, '#f2ab1d') + b(2, 40, 8, 19, 3, '#c98a1c') + `<rect x="26" y="50" width="34" height="24" rx="12" fill="none" stroke="#f2ab1d" stroke-width="7"/>` + [32, 43, 54].map(x => b(x - 3, 30, 6, 18, 3, '#c98a1c')).join('')],
+marteau: ['le marteau', 'm', 'RBO', (c, d) => `<g transform="rotate(35 50 50)">${b(44, 26, 12, 76, 5, c)}${p('M18 6H70Q86 8 92 24Q78 20 70 28H18z', '#6b7388')}${b(12, 4, 14, 26, 3, '#8a93a8')}</g>`],
+couronne: ['la couronne', 'f', '', () => p('M10 82L4 28L28 50L50 14L72 50L96 28L90 82z', '#ffc928') + b(10, 72, 80, 14, 4, '#efa91c') + e(4, 27, 5, 5, '#e8323c') + e(50, 13, 6, 6, '#2f7de0') + e(96, 27, 5, 5, '#e8323c') + e(50, 60, 7, 8, '#e8323c') + e(28, 64, 5, 5, '#3fae52') + e(72, 64, 5, 5, '#3fae52')],
+casserole: ['la casserole', 'f', 'RBO', (c, d) => b(66, 44, 34, 10, 5, K) + p('M8 40H72V74Q72 86 60 86H20Q8 86 8 74z', c) + b(4, 34, 72, 10, 5, d) + p('M14 34Q40 14 66 34z', G2) + e(40, 20, 6, 5, K) + lum(18, 62, 4, 12, 0)],
+basket: ['la chaussure', 'f', 'RBVO', (c, d) => p('M6 38Q20 46 34 32L64 58Q94 60 94 76H6z', c) + b(4, 74, 92, 12, 6, W) + b(4, 80, 92, 6, 3, G2) + l('M40 46L48 38M48 53L56 45M57 59L64 52', W, 4) + e(18, 58, 6, 6, W)],
+bus: ['le bus', 'm', 'RJB', (c, d) => b(4, 18, 92, 58, 10, c) + b(4, 54, 92, 8, 0, d) + [12, 32, 52].map(x => b(x, 28, 16, 19, 3, '#cdeef8')).join('') + b(74, 28, 16, 40, 3, '#cdeef8') + roue(25, 77, 12) + roue(68, 77, 12)],
+velo: ['le vélo', 'm', 'RBV', c => `<g fill="none" stroke="${K}" stroke-width="5"><circle cx="24" cy="66" r="20"/><circle cx="76" cy="66" r="20"/></g>` + l('M24 66L38 38H66L50 66H24M50 66L36 32M76 66L64 28L74 24', c, 6) + b(26, 26, 20, 7, 3, K) + e(50, 66, 5, 5, K)],
+lune: ['la lune', 'f', '', () => p('M64 6Q30 18 34 54Q40 84 74 88Q48 104 24 84Q2 62 12 34Q26 4 64 6z', '#ffe58a') + e(24, 50, 4, 5, '#e8c04a') + e(34, 74, 5, 4, '#e8c04a') + e(30, 28, 4, 4, '#e8c04a'), 1],
+seau: ['le seau', 'm', 'RBJV', (c, d, t) => `<path d="M16 34Q50 -14 84 34" fill="none" stroke="${G1}" stroke-width="5"/>` + p('M12 34H88L78 92H22z', c) + b(8, 28, 84, 13, 6, d) + at(34, 50, .32, p(ETOILE, t))],
+luge: ['la luge', 'f', 'RBV', (c, d) => l('M6 80H82Q98 78 94 58', G1, 6) + l('M24 58V78M66 58V78', BR, 6) + b(6, 46, 82, 13, 6, c) + b(10, 48, 74, 4, 2, shade(c, .4))],
+train: ['le train', 'm', 'RVB', (c, d) => p('M20 14H32L29 34H23z', K) + e(18, 7, 9, 5, G2) + b(8, 34, 52, 34, 8, c) + b(54, 14, 38, 54, 4, d) + b(62, 24, 22, 20, 3, '#cdeef8') + b(50, 8, 46, 9, 4, K) + p('M8 60L0 78H14z', G1) + b(8, 64, 86, 8, 2, JA) + roue(22, 80, 11) + roue(46, 80, 11) + roue(76, 77, 14)],
+avion: ['l’avion', 'm', 'RBJ', (c, d, t) => p('M10 30L22 26L36 50L18 56z', d) + p('M8 48Q50 34 88 44Q100 52 90 62Q50 74 14 62z', W) + p('M8 48Q12 62 14 62Q50 74 90 62Q96 58 94 53Q50 64 8 48z', c) + p('M42 56L62 54L44 90L32 90z', d) + p('M74 45Q84 44 88 50L76 52z', '#7fd0ee') + [40, 52, 64].map(x => e(x, 49, 3.4, 3.4, '#7fd0ee')).join(''), 1],
+fusee: ['la fusée', 'f', 'RBO', (c, d) => p('M38 78Q50 104 62 78z', '#ff9a1f') + two(p('M34 52Q14 62 16 84L36 76z', c)) + p('M50 2Q74 24 70 80H30Q26 24 50 2z', W) + p('M50 2Q62 12 67 28H33Q38 12 50 2z', c) + e(50, 46, 11, 11, d) + e(50, 46, 7, 7, '#8fe0f5'), 1],
+fleur: ['la fleur', 'f', 'PJBM', (c, d) => l('M50 50V96', GD, 5) + p('M50 82Q66 62 82 72Q74 90 50 86z', GR) + at(9, -7, .82, tour(6, e(50, 26, 14, 19, c)) + e(50, 50, 13, 13, c === '#ffc928' ? '#a8571c' : '#ffd23e'))],
+sapin: ['le sapin de Noël', 'm', '', () => b(43, 82, 14, 14, 2, BR) + p('M50 10L74 38H62L82 62H66L90 86H10L34 62H18L38 38H26z', GD) + e(42, 52, 5, 5, '#e8323c') + e(62, 58, 5, 5, JA) + e(34, 76, 5, 5, '#2f7de0') + e(56, 76, 5, 5, '#e8323c') + e(52, 34, 5, 5, '#2f7de0') + at(37, 0, .26, p(ETOILE, JA))],
+pelle: ['la pelle', 'f', 'BRJ', (c, d) => l('M66 34L44 56', c, 9) + l('M58 16L84 42', d, 9) + p('M28 44L56 72Q46 94 12 90Q8 56 28 44z', c) + l('M34 62L24 76', d, 4)],
+camion: ['le camion', 'm', 'OBV', (c, d) => b(2, 24, 58, 48, 4, W) + b(2, 44, 58, 10, 0, c) + p('M62 36H80L96 54V74H62z', c) + p('M68 42H78L88 54H68z', '#cdeef8') + b(2, 68, 94, 8, 2, d) + roue(22, 77, 12) + roue(77, 77, 12)],
+bateau: ['le bateau', 'm', 'RBV', (c, d) => l('M48 8V66', BR, 5) + p('M52 10Q86 34 84 60H52z', W) + p('M44 18Q22 38 18 60H44z', '#ffe08a') + p('M4 66H96Q90 92 74 92H26Q10 92 4 66z', c) + p('M7 74H93L90 81H10z', W)],
+cactus: ['le cactus', 'm', '', () => l('M50 66V22M50 54H28Q24 54 24 46V36M50 46H72Q76 46 76 38V28', '#3f9e58', 17) + l('M50 60V22', '#6cc37a', 3) + e(50, 12, 9, 7, '#ff7fb0') + p('M26 66H74L68 94H32z', '#d9683a') + b(22, 62, 56, 11, 4, '#b84f26')],
+etoile: ['l’étoile', 'f', 'JOB', (c, d) => `<path d="${ETOILE}" fill="${c}" stroke="${c}" stroke-width="8" stroke-linejoin="round"/>` + two(e(42, 48, 3.4, 4.6, K)) + l('M43 57Q50 64 57 57'), 1],
+tulipe: ['la tulipe', 'f', 'RJM', (c, d) => l('M50 50V96', GD, 5) + p('M50 92Q26 80 26 52Q46 66 50 92zM50 92Q74 80 76 56Q54 70 50 92z', GR) + p('M26 10Q38 14 50 6Q62 14 74 10Q82 52 50 54Q18 52 26 10z', c) + p('M50 6Q66 28 50 54Q34 28 50 6z', d)],
+feuille: ['la feuille', 'f', 'OVRJ', (c, d) => p('M88 10Q92 66 52 80Q26 86 18 66Q14 26 88 10z', c) + l('M10 94Q36 62 74 28M40 62L36 44M40 62L62 62M56 46L52 32M56 46L74 46', d, 4)],
+voiture: ['la voiture', 'f', 'RBJV', (c, d) => p('M22 50L32 26Q34 22 40 22H64Q70 22 73 27L84 50z', d) + p('M30 48L37 30H50V48zM55 30H65L74 48H55z', '#cdeef8') + p('M4 58Q4 48 14 48H86Q97 50 97 62V74H4z', c) + e(93, 58, 4, 5, '#ffe98a') + roue(25, 74, 13) + roue(75, 74, 13)],
+tracteur: ['le tracteur', 'm', 'VRB', (c, d) => b(66, 18, 6, 24, 2, K) + `<path d="M22 46V16H52L56 46" fill="#cdeef8" stroke="${d}" stroke-width="7"/>` + b(16, 10, 44, 9, 4, d) + p('M18 44H92Q96 46 96 54V70H18z', c) + roue(30, 70, 23) + roue(80, 78, 14)],
+arrosoir: ['l’arrosoir', 'm', 'VBR', (c, d) => l('M30 38Q34 10 58 14Q80 20 72 48', d, 6) + p('M30 60L12 32L4 36L30 80z', d) + p('M2 40L14 26L18 32L6 46z', G1) + p('M30 36H80L86 90H28z', c) + b(28, 34, 54, 9, 4, d)],
+planete: ['la planète', 'f', 'OBMV', (c, d, t) => e(50, 50, 31, 31, c) + p('M22 38Q50 48 78 36L80 44Q50 58 20 46zM22 62Q50 72 76 66L70 74Q50 82 30 74z', d) + `<path d="M20 58Q-6 74 6 78Q30 84 66 60Q100 36 94 26Q90 20 76 32" fill="none" stroke="${t}" stroke-width="6" stroke-linecap="round"/>`, 1],
+brouette: ['la brouette', 'f', 'RVB', (c, d) => l('M4 34L30 44M34 66L26 88', BR, 6) + p('M18 36H92L74 68H36z', c) + p('M26 36Q40 16 56 28Q72 18 82 36z', '#8a5a3a') + b(15, 33, 80, 8, 4, d) + roue(74, 80, 13)],
+};
+const COUL = { R: '#e8323c', B: '#2f7de0', J: '#ffc928', V: '#3fae52', M: '#8a4fd0', P: '#ff7fb0', O: '#ff8a2b' };
+const dessin = k => { const x = COUL[OBJ[k][2][0]] || '#888888'; return OBJ[k][3](x, shade(x, -.22), shade(x, .45)); };
+const image = k => `<svg viewBox="0 0 100 100" aria-hidden="true">${dessin(k)}</svg>`;
+
+/* ---------- Les mots : dessin seul, ou dessin:article et mot quand le nom diffère ---------- */
+const THEMES = {
+  animaux: { nom: 'Animaux', indice: 'un animal', voix: 'Trouve l’animal mystère', c: '#7ed0e8', mots: 'lion chat ours:l’ours loup vache chien lapin singe tigre panda poule hibou crabe cochon girafe mouton canard renard tortue oiseau elephant grenouille pingouin perroquet escargot papillon coccinelle chenille ecureuil araignee serpent herisson abeille baleine poisson croco dino' },
+  manger: { nom: 'À manger', indice: 'ça se mange', voix: 'Trouve ce qui se mange', c: '#ffc24d', mots: 'miel:le miel|pain:le pain|lait:le lait|mais|pomme|poire|glace|pizza|fraise|banane|cerise:la cerise|raisin|citron|tomate|gateau|bonbon|ananas|carotte|champignon|citrouille|fromage|croissant|sucette|pasteque|aubergine' },
+  maison: { nom: 'La maison', indice: 'à la maison', voix: 'Trouve l’objet de la maison', c: '#b7a4f5', mots: 'cle|sac:le sac|cube|scie|tasse|lampe|livre|balai|botte|robot|savon|peigne|crayon|valise|bonnet|ballon|cadeau|cloche|reveil|bougie|toupie|chapeau|casquette|chaussette|lunettes:les lunettes|parapluie|tambour|guitare|trompette|marteau|couronne|casserole|basket' },
+  dehors: { nom: 'Dehors', indice: 'dehors', voix: 'Trouve ce qui est dehors', c: '#8fd68a', mots: 'bus|velo|lune|seau|luge|train|avion|fusee|fleur|sapin:le sapin|pelle|camion|bateau|cactus|etoile|tulipe|feuille|voiture|tracteur|arrosoir|planete|brouette' }
+};
+/* ---------- Niveaux : longueur des mots, nombre de ballons ---------- */
+const NIVEAUX = [{ nom: '3 à 5 lettres', de: 3, a: 5, ballons: 8 }, { nom: '4 à 6 lettres', de: 4, a: 6, ballons: 8 }, { nom: '7 lettres et plus', de: 7, a: 12, ballons: 8 }];
+const SERIE = 5, COUPS = 2;                                                         // mots par partie ; lettres données par l'ampoule, par mot
+const MOTS = {};
+for (const t in THEMES) for (const m of THEMES[t].mots.split(t === 'animaux' ? ' ' : '|')) {
+  const [k, n] = m.split(':'), nom = n || OBJ[k][0];
+  MOTS[k] = { t, nom, mot: nom.replace(/^(l’|(le|la|les) )/, '') };
+}
+const plat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+const liste = (t, L) => Object.keys(MOTS).filter(k => (t === 'tout' || MOTS[k].t === t) && MOTS[k].mot.length >= NIVEAUX[L].de && MOTS[k].mot.length <= NIVEAUX[L].a);
+
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('pendu-' + k)) ?? d; } catch (x) { return d; } };
+const save = (k, v) => { try { localStorage.setItem('pendu-' + k, JSON.stringify(v)); } catch (x) {} };
+const mix = a => { a = [...a]; for (let i = a.length; i > 1;) { const j = Math.random() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let lvl = NIVEAUX[load('niveau', 0)] ? load('niveau', 0) : 0, sound = load('son', true), petit = load('minuscules', false), vus = load('trouves', [[], [], []]);
+let G = null, timers = [];                                                          // G = { t, L, serie, res, i, tap, rate, coups, ordre, fin }
+const later = (f, ms) => timers.push(setTimeout(f, ms));
+const stop = () => { timers.forEach(clearTimeout); timers = []; };
+const ecrit = s => petit ? s.toLowerCase() : s.toUpperCase();
+
+/* ---------- Sons et voix ---------- */
+let AC = null, noise = null;
+function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume().catch(() => {}); } catch (x) {} return AC; }
+function notes(list, type = 'triangle', vol = .16) {
+  if (!sound || !audio()) return;
+  list.forEach(([f, t, d]) => {
+    const o = AC.createOscillator(), g = AC.createGain(), s = AC.currentTime + t;
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(.001, s + d);
+    o.connect(g).connect(AC.destination); o.start(s); o.stop(s + d);
+  });
+}
+function bang(vol = .4, rate = 1) {
+  if (!sound || !audio()) return;
+  if (!noise) { noise = AC.createBuffer(1, AC.sampleRate * .12, AC.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 4; }
+  const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = noise; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(AC.destination); s.start();
+}
+const synth = window.speechSynthesis;
+function say(t, apres) {
+  if (!sound || !synth) return;
+  try {
+    if (!apres) synth.cancel();
+    const u = new SpeechSynthesisUtterance(t), v = synth.getVoices().filter(v => /^fr/i.test(v.lang));
+    u.lang = 'fr-FR'; u.rate = .9; u.pitch = 1.1;
+    const best = v.find(v => v.localService && /FR/i.test(v.lang)) || v.find(v => v.localService) || v[0]; if (best) u.voice = best;
+    synth.speak(u);
+  } catch (x) {}
+}
+const hush = () => { try { synth?.cancel(); } catch (x) {} };
+
+/* ---------- Le lapin sous ses ballons ---------- */
+const BALLONS = [[0, -132, 'R'], [-26, -122, 'J'], [26, -122, 'B'], [-14, -100, 'V'], [15, -101, 'O'], [-42, -98, 'M'], [43, -98, 'J'], [0, -78, 'P']];   // du dernier au premier qui éclate
+const ballon = ([x, y, c], i) => `<g class="b" data-b="${i}">${l(`M${x} ${y + 17}Q${x * .6} ${y * .5 - 18} ${x * .28} -34`, '#2b1b3d99', 1.2)}${p(`M${x} ${y + 15}l-4 6h8z`, shade(COUL[c], -.25))}${e(x, y, 15.5, 18, COUL[c])}${lum(x - 5, y - 7, 3.2, 5.5)}</g>`;
+let H = 300, W2 = 300;
+const chute = () => { const n = NIVEAUX[G.L].ballons, r = n - G.rate; return 166 + (H - 34 - 166) * (1 - r / n) ** 1.1; };
+function scene() {
+  const w = $('sky').clientWidth, h = $('sky').clientHeight; if (!w || !G) return;
+  W2 = w > h ? 300 * w / h : 300; H = w > h ? 300 : 300 * h / w;
+  const x = W2 * (W2 > 420 ? .4 : .33), nuage = (x, y, k) => at(x, y, k, p('M0 20Q2 6 16 8Q22 -8 38 0Q54 -6 58 10Q72 10 72 20z', '#fff'));
+  $('scene').setAttribute('viewBox', `0 0 ${W2.toFixed(1)} ${H.toFixed(1)}`);
+  $('sky').style.setProperty('--k', Math.min(w * .36, h * .46, 260) + 'px');
+  const fait = NIVEAUX[G.L].ballons - G.rate;
+  $('scene').innerHTML = `<defs><linearGradient id="ciel" x2="0" y2="1"><stop stop-color="#ff9fb4"/><stop offset=".75" stop-color="#ffe0a6"/></linearGradient></defs>
+<path fill="url(#ciel)" d="M0 0H${W2}V${H}H0z"/>${e(W2 * .78, H - 96, 34, 34, '#fff1c2')}
+<g opacity=".8">${nuage(W2 * .02, H * .2, .7)}${nuage(W2 * .55, H * .56, .8)}</g>
+${p(`M0 ${H - 74}Q${W2 * .2} ${H - 116} ${W2 * .45} ${H - 80}T${W2} ${H - 90}V${H}H0z`, '#7cc98a')}${p(`M0 ${H - 52}Q${W2 * .3} ${H - 80} ${W2 * .6} ${H - 58}T${W2} ${H - 66}V${H}H0z`, '#4fae6b')}
+${e(x, H - 14, W2 * .44, 25, '#2f9fc4')}${e(x, H - 11, W2 * .42, 22, '#4cc3e0')}
+${[-.32, .3].map(k => l(`M${x + W2 * k} ${H - 14}V${H - 46}M${x + W2 * k + 6} ${H - 12}V${H - 38}`, '#2c7a4a', 2.500) + e(x + W2 * k, H - 48, 3, 8, '#8a4a22') + e(x + W2 * k + 6, H - 40, 3, 7, '#8a4a22')).join('')}
+<g id="rig"><g transform="translate(${x} 0)"><g id="sway">${BALLONS.slice(0, fait).map(ballon).join('')}
+${l('M-20 -8L0 -36L20 -8', '#7a4a2c', 2)}${at(-23, -45, .46, dessin('lapin'))}
+${p('M-26 -12H26L20 14Q0 20 -20 14z', '#d99a4e')}${l('M-22 -3H22M-20 5H20M-10 -10L-7 15M10 -10L7 15M0 -10V16', '#a86a2c', 1.600)}${b(-28, -15, 56, 6, 3, '#b8742f')}</g></g></g>
+${p(`M${x - W2 * .4} ${H - 9}Q${x - W2 * .2} ${H - 15} ${x} ${H - 9}T${x + W2 * .4} ${H - 9}Q${x + W2 * .3} ${H + 11} ${x} ${H + 11}T${x - W2 * .4} ${H - 9}z`, '#4cc3e0')}
+${l(`M${x - 60} ${H - 5}q8 -4 16 0M${x + 34} ${H - 4}q8 -4 16 0`, '#fff', 2)}<g id="fx"></g>`;
+  place(); $('scene').dataset.x = x;
+}
+const place = () => { $('rig').style.transform = `translateY(${G.fin === 'oui' ? 150 : chute()}px)`; };
+function eclate() {
+  const i = NIVEAUX[G.L].ballons - G.rate, el = document.querySelector(`.b[data-b="${i}"]`); if (!el) return;
+  const [x, y, c] = BALLONS[i];
+  el.classList.add('pop');
+  el.insertAdjacentHTML('afterend', `<g class="eclat">${Array.from({ length: 9 }, (_, a) => at(x, y, 1, p('M-2.500 -8L0 -22L2.500 -8z', COUL[c]), a * 40)).join('')}</g>`);
+}
+function plouf() {
+  const x = +$('scene').dataset.x; bang(.5, .35); notes([[320, 0, .2], [200, .12, .35]], 'sine', .2);
+  $('fx').innerHTML = Array.from({ length: 16 }, (_, i) => `<g class="goutte" style="--x:${(i - 7.5) * 9}px;--y:${-30 - (i * 37 % 50)}px">${e(x + (i - 7.5) * 4, H - 16, 3.6, 4.6, i % 3 ? '#8fe0f2' : '#fff')}</g>`).join('');
+}
+function confettis() {
+  const c = Object.values(COUL);
+  $('fx').innerHTML = Array.from({ length: 34 }, (_, i) => `<g class="conf" style="--d:${1.8 + i % 5 * .3}s;--w:${i % 9 * .12}s;transform-origin:${(i + .5) / 34 * W2}px 0">${b((i + .5) / 34 * W2, -10, 6, 9, 1, c[i % 7])}</g>`).join('');
+}
+
+/* ---------- Accueil ---------- */
+const TUILES = { tout: ['Tout', '#ff9f5a', ['chat', 'fraise', 'fusee', 'cadeau']], animaux: 'lion lapin', manger: 'pomme glace', maison: 'lampe chapeau', dehors: 'velo fleur' };
+function accueil() {
+  $('levels').innerHTML = NIVEAUX.map((n, i) => `<button type="button" class="lvl" data-l="${i}" aria-pressed="${i === lvl}"><i aria-hidden="true">${'<b></b>'.repeat([3, 5, 7][i])}</i><span>${n.nom}</span></button>`).join('');
+  $('themes').innerHTML = Object.entries(TUILES).map(([t, v]) => {
+    const [nom, c, d] = t === 'tout' ? v : [THEMES[t].nom, THEMES[t].c, v.split(' ')], m = liste(t, lvl), n = m.filter(k => vus[lvl].includes(k)).length;
+    return `<button type="button" class="th" data-t="${t}" style="--c:${c}" aria-label="${nom}, ${n} mots trouvés sur ${m.length}"><div>${d.map(image).join('')}</div><span>${nom} <em>${n} / ${m.length}</em></span></button>`;
+  }).join('');
+}
+function home() { stop(); hush(); G = null; $('game').hidden = $('end').hidden = true; $('home').hidden = false; accueil(); }
+
+/* ---------- Partie ---------- */
+function start(t) {
+  stop();
+  const m = mix(liste(t, lvl)), neuf = m.filter(k => !vus[lvl].includes(k)), avant = G?.serie || [];
+  const ordre = [...neuf, ...m.filter(k => vus[lvl].includes(k))].sort((a, b) => avant.includes(a) - avant.includes(b));   // d'abord les mots jamais trouvés, jamais deux fois de suite
+  G = { t, L: lvl, serie: ordre.slice(0, SERIE), res: [], i: 0 };
+  mot();
+}
+const melange = () => { const o = mix([0, 1, 6, 7]); return mix([2, 3, 4, 5]).flatMap((c, i) => [c, o[i]]); };   // un volet du milieu, un du bord : on voit vite quelque chose
+function mot() {
+  stop(); Object.assign(G, { tap: [], rate: 0, coups: 0, ordre: melange(), fin: '' });
+  montre();
+  const m = MOTS[G.serie[G.i]]; say(THEMES[m.t].voix);
+}
+function montre() {
+  $('home').hidden = $('end').hidden = true; $('game').hidden = false;
+  scene(); carte(); lettres(); clavier(); barre(); layout();
+}
+const cur = () => MOTS[G.serie[G.i]];
+const manque = () => [...new Set(plat(cur().mot))].filter(c => !G.tap.includes(c));
+/* L'image est cachée par 8 volets : chaque erreur en ouvre un (G.ordre) */
+function carte(neuf) {
+  const c = $('card'), m = cur(); c.className = neuf ? 'neuf' : '';
+  c.innerHTML = image(G.serie[G.i]) + (G.fin ? '' : `<u>${G.ordre.map(() => '<i></i>').join('')}</u>${G.rate ? '' : '<span>?</span>'}`);
+  if (!G.fin) volets();
+  $('theme').firstChild.textContent = THEMES[m.t].indice;
+  c.setAttribute('aria-label', G.fin ? 'Écouter : ' + m.nom : 'Image cachée. Indice : ' + THEMES[m.t].indice);
+}
+function volets() {
+  const v = $('card').querySelectorAll('i'); G.ordre.slice(0, G.rate).forEach(i => v[i].classList.add('vu'));
+  if (G.rate) $('card').querySelector('span')?.remove();
+}
+function lettres(neuve) {
+  const m = cur().mot, q = plat(m);
+  $('word').innerHTML = [...m].map((c, i) => { const ok = G.tap.includes(q[i]);
+    return `<span class="${G.fin === 'oui' ? 'fin' : ok ? (neuve === q[i] ? 'on' : '') : G.fin ? 'rate' : ''}" style="--w:${i * .07}s${ok ? ';background-color:' + (G.fin === 'oui' ? '#ffd23e' : '#fff') : ''}">${ok || G.fin ? ecrit(c) : ''}</span>`; }).join('');
+  $('word').setAttribute('aria-label', G.fin ? m : [...m].map((c, i) => G.tap.includes(q[i]) ? c : 'vide').join(' '));
+}
+function clavier() {
+  const q = plat(cur().mot);
+  $('keys').innerHTML = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => { const t = G.tap.includes(c);
+    return `<button type="button" data-c="${c}" class="${t ? (q.includes(c) ? 'oui' : 'non') : 'AEIOUY'.includes(c) ? 'v' : ''}">${ecrit(c)}</button>`; }).join('');
+  $('keys').classList.toggle('off', !!G.fin); $('suite').hidden = !G.fin;
+  if (G.fin) $('msg').textContent = G.fin === 'oui' ? 'Bravo !' : 'Plouf ! C’était ' + cur().nom;
+}
+function barre() {
+  $('dots').innerHTML = G.serie.map((_, i) => `<i class="${i < G.res.length ? (G.res[i] ? 'oui' : 'non') : i === G.i ? 'on' : ''}"></i>`).join('');
+  $('help').disabled = !!G.fin || G.coups >= COUPS;
+  $('help').classList.toggle('bouge', !G.fin && !$('help').disabled && G.rate >= 5);
+  $('case').textContent = petit ? 'abc' : 'ABC'; $('case').style.fontSize = 'calc(var(--s)*.95)';
+  $('next').textContent = G.i < SERIE - 1 ? 'Suite' : 'Mes mots';
+}
+function joue(c) {
+  if (!G || G.fin) return;
+  say(c.toLowerCase());                                                             // chaque lettre touchée est lue, même déjà jouée
+  if (G.tap.includes(c)) return;
+  G.tap.push(c);
+  if (plat(cur().mot).includes(c)) {
+    if (!manque().length) return finir('oui');
+    notes([[660, 0, .15], [880, .1, .25]]);
+    lettres(c);
+  } else {
+    G.rate++; eclate(); bang(.4, .8 + Math.random() * .5); place(); volets();
+    if (G.rate >= NIVEAUX[G.L].ballons) return finir('non');
+  }
+  clavier(); barre();
+}
+function finir(r) {
+  const k = G.serie[G.i], m = cur(); G.fin = r; G.res[G.i] = r === 'oui';
+  carte(true); lettres(); clavier(); barre();
+  if (r === 'oui') {
+    if (!vus[G.L].includes(k)) { vus[G.L].push(k); save('trouves', vus); }
+    $('rig').classList.add('gagne'); place(); confettis(); notes([[523, 0, .2], [659, .14, .2], [784, .28, .2], [1047, .42, .5]]);
+    later(() => say('Bravo ! ' + m.nom, true), 700);
+  } else { later(plouf, 750); later(() => say('Plouf ! C’était ' + m.nom, true), 1300); }
+}
+function aide() {
+  if (!G || G.fin) return;
+  if (G.coups >= COUPS) return;
+  G.coups++; joue(manque()[0]); barre();
+}
+function suite() {
+  if (!G?.fin) return;
+  if (G.i < G.serie.length - 1) { G.i++; mot(); } else bilan();
+}
+function bilan() {
+  stop(); hush(); G.bilan = true; const n = G.res.filter(Boolean).length;
+  $('stars').innerHTML = G.res.map((_, i) => `<svg viewBox="0 0 24 24"${i < n ? ' class="y"' : ''}><path d="M12 1.500l3.200 6.700 7.300 1-5.300 5.100 1.300 7.300L12 18.100l-6.500 3.500 1.300-7.300L1.500 9.200l7.300-1z"/></svg>`).join('');
+  $('bravo').textContent = n > 2 ? 'Bravo !' : 'Bien joué !';
+  $('list').innerHTML = G.serie.map((k, i) => `<button type="button" data-k="${k}" class="${G.res[i] ? 'y' : ''}" aria-label="Écouter : ${MOTS[k].nom}">${image(k)}<span>${ecrit(MOTS[k].mot)}</span></button>`).join('');
+  $('end').hidden = false; notes([[523, 0, .2], [659, .14, .2], [784, .28, .2], [1047, .42, .6]]);
+}
+
+/* ---------- Taille des cases du mot ---------- */
+function layout() {
+  if (!G) return;
+  const n = cur().mot.length, w = $('word').clientWidth, s = parseFloat(getComputedStyle($('keys')).columnGap) || 6, g = Math.min(s, w * .015);
+  $('word').style.setProperty('--g', g + 'px');
+  $('word').style.setProperty('--t', Math.floor(Math.min((w - g * (n - 1)) / n, innerHeight * (innerWidth > innerHeight ? .14 : .085), 104)) + 'px');
+}
+function icon() {
+  $('snd').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="${sound ? 'M15.500 9q2.500 3 0 6M18.500 6.500q4.500 5.500 0 11' : 'M16 9.500l5 5M21 9.500l-5 5'}"/></svg>`;
+  $('snd').setAttribute('aria-pressed', sound);
+}
+
+$('levels').onclick = ev => { const x = ev.target.closest('.lvl'); if (x) { lvl = +x.dataset.l; save('niveau', lvl); notes([[520, 0, .12]]); accueil(); } };
+$('themes').onclick = ev => { const x = ev.target.closest('.th'); if (x) { notes([[440, 0, .1], [660, .1, .2]]); start(x.dataset.t); } };
+$('keys').onclick = ev => { const x = ev.target.closest('button'); if (x) joue(x.dataset.c); };
+$('card').onclick = () => { if (!G) return; say(G.fin ? cur().nom : THEMES[cur().t].voix); };
+$('list').onclick = ev => { const x = ev.target.closest('button'); if (x) { say(MOTS[x.dataset.k].nom); notes([[520, 0, .1]], 'triangle', .06); } };
+$('help').onclick = aide;
+$('case').onclick = () => { petit = !petit; save('minuscules', petit); lettres(); clavier(); barre(); };
+$('snd').onclick = () => { sound = !sound; save('son', sound); icon(); if (!sound) hush(); notes([[660, 0, .15]]); };
+$('next').onclick = suite;
+$('back').onclick = $('other').onclick = home;
+$('again').onclick = () => start(G.t);
+addEventListener('keydown', ev => { if (ev.ctrlKey || ev.metaKey || ev.altKey || !G || G.bilan) return; const c = plat(ev.key); if (/^[A-Z]$/.test(c)) joue(c); });
+const ro = new ResizeObserver(() => { if (G) { scene(); layout(); } }); ro.observe($('sky'));
+
+/* ---------- Démarrage (une partie en cours survit à une mise à jour de la page) ---------- */
+const hot = window.claude?.hot;
+hot?.snapshot(() => ({ G }));
+const boot = d => {
+  icon(); accueil();
+  if (d?.G?.serie?.every(k => MOTS[k])) { G = d.G; montre(); if (G.bilan) bilan(); }
+};
+hot?.ready ? hot.ready(boot) : boot();
+}
+</script>
+</body>
+</html>
