@@ -1,6 +1,6 @@
 // Garde tous les jeux dans l'appareil : ensuite, internet n'est plus nécessaire.
-const CACHE = 'mes-jeux-544e8aee9d';
-const FICHIERS = ["./","./cheval/","./fusee/","./memory/","./manifest.webmanifest","./lilita-one.woff2","./img/cheval.jpg","./img/fusee.jpg","./img/memory.jpg","./img/icone-180.png","./img/icone-512.png"];
+const CACHE = 'mes-jeux-158fb143ba';
+const FICHIERS = ["./","./fusee/","./memory/","./manifest.webmanifest","./lilita-one.woff2","./img/fusee.jpg","./img/memory.jpg","./img/icone-180.png","./img/icone-512.png"];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
