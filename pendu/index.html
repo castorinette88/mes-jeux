@@ -321,20 +321,48 @@ const COUL = { R: '#e8323c', B: '#2f7de0', J: '#ffc928', V: '#3fae52', M: '#8a4f
 const dessin = k => { const x = COUL[OBJ[k][2][0]] || '#888888'; return OBJ[k][3](x, shade(x, -.22), shade(x, .45)); };
 const image = k => `<svg viewBox="0 0 100 100" aria-hidden="true">${dessin(k)}</svg>`;
 
-/* ---------- Les mots : dessin seul, ou dessin:article et mot quand le nom diffère ---------- */
+/* ---------- Les mots, rangés par indice (l'indice doit être vrai pour chaque mot de sa ligne) : dessin seul, ou dessin:article et mot quand le nom diffère ---------- */
 const THEMES = {
-  animaux: { nom: 'Animaux', indice: 'un animal', voix: 'Trouve l’animal mystère', c: '#7ed0e8', mots: 'lion chat ours:l’ours loup vache chien lapin singe tigre panda poule hibou crabe cochon girafe mouton canard renard tortue oiseau elephant grenouille pingouin perroquet escargot papillon coccinelle chenille ecureuil araignee serpent herisson abeille baleine poisson croco dino' },
-  manger: { nom: 'À manger', indice: 'ça se mange', voix: 'Trouve ce qui se mange', c: '#ffc24d', mots: 'miel:le miel|pain:le pain|lait:le lait|mais|pomme|poire|glace|pizza|fraise|banane|cerise:la cerise|raisin|citron|tomate|gateau|bonbon|ananas|carotte|champignon|citrouille|fromage|croissant|sucette|pasteque|aubergine' },
-  maison: { nom: 'La maison', indice: 'à la maison', voix: 'Trouve l’objet de la maison', c: '#b7a4f5', mots: 'cle|sac:le sac|cube|scie|tasse|lampe|livre|balai|botte|robot|savon|peigne|crayon|valise|bonnet|ballon|cadeau|cloche|reveil|bougie|toupie|chapeau|casquette|chaussette|lunettes:les lunettes|parapluie|tambour|guitare|trompette|marteau|couronne|casserole|basket' },
-  dehors: { nom: 'Dehors', indice: 'dehors', voix: 'Trouve ce qui est dehors', c: '#8fd68a', mots: 'bus|velo|lune|seau|luge|train|avion|fusee|fleur|sapin:le sapin|pelle|camion|bateau|cactus|etoile|tulipe|feuille|voiture|tracteur|arrosoir|planete|brouette' }
+  animaux: { nom: 'Animaux', c: '#7ed0e8', mots: {
+    'un animal': 'lion|chat|ours:l’ours|loup|vache|chien|lapin|singe|tigre|panda|poule|hibou|crabe|cochon|girafe|mouton|canard|renard|tortue|oiseau|elephant|grenouille|pingouin|perroquet|escargot|papillon|coccinelle|chenille|ecureuil|araignee|serpent|herisson|abeille|baleine|poisson|croco|dino' } },
+  manger: { nom: 'À table', c: '#ffc24d', mots: {
+    'ça se mange': 'miel:le miel|pain:le pain|mais|pomme|poire|glace|pizza|fraise|banane|cerise:les cerises|raisin|citron|tomate|gateau|bonbon|ananas|carotte|citrouille|fromage|croissant|sucette|pasteque|aubergine',
+    'ça se boit': 'lait:le lait' } },
+  maison: { nom: 'Objets', c: '#b7a4f5', mots: {
+    'à la maison': 'cle|tasse|lampe|balai|reveil|bougie|casserole',
+    'pour se laver': 'savon',
+    'pour les cheveux': 'peigne',
+    'à l’école': 'sac:le sac|livre|crayon',
+    'un jouet': 'cube|robot|ballon|toupie',
+    'un outil': 'scie|marteau',
+    'ça se porte': 'botte|bonnet|chapeau|casquette|chaussette|basket',
+    'sur le nez': 'lunettes:les lunettes',
+    'sur la tête du roi': 'couronne',
+    'pour la pluie': 'parapluie',
+    'pour voyager': 'valise',
+    'pour une fête': 'cadeau',
+    'ça sonne': 'cloche',
+    'pour la musique': 'tambour|guitare|trompette' } },
+  dehors: { nom: 'Dehors', c: '#8fd68a', mots: {
+    'ça roule': 'bus|velo|train|camion|voiture|tracteur',
+    'ça vole': 'avion|fusee',
+    'sur l’eau': 'bateau',
+    'dans le ciel': 'lune|etoile|planete',
+    'sur la neige': 'luge',
+    'à la plage': 'seau|pelle',
+    'au jardin': 'fleur|tulipe|arrosoir|brouette',
+    'sur un arbre': 'feuille',
+    'dans le désert': 'cactus',
+    'dans la forêt': 'champignon',
+    'à Noël': 'sapin:le sapin' } }
 };
 /* ---------- Niveaux : longueur des mots, nombre de ballons ---------- */
 const NIVEAUX = [{ nom: '3 à 5 lettres', de: 3, a: 5, ballons: 8 }, { nom: '4 à 6 lettres', de: 4, a: 6, ballons: 8 }, { nom: '7 lettres et plus', de: 7, a: 12, ballons: 8 }];
 const SERIE = 5, COUPS = 2;                                                         // mots par partie ; lettres données par l'ampoule, par mot
 const MOTS = {};
-for (const t in THEMES) for (const m of THEMES[t].mots.split(t === 'animaux' ? ' ' : '|')) {
+for (const t in THEMES) for (const [indice, mots] of Object.entries(THEMES[t].mots)) for (const m of mots.split('|')) {
   const [k, n] = m.split(':'), nom = n || OBJ[k][0];
-  MOTS[k] = { t, nom, mot: nom.replace(/^(l’|(le|la|les) )/, '') };
+  MOTS[k] = { t, indice, nom, mot: nom.replace(/^(l’|(le|la|les) )/, '') };
 }
 const plat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 const liste = (t, L) => Object.keys(MOTS).filter(k => (t === 'tout' || MOTS[k].t === t) && MOTS[k].mot.length >= NIVEAUX[L].de && MOTS[k].mot.length <= NIVEAUX[L].a);
@@ -438,10 +466,12 @@ function start(t) {
   mot();
 }
 const melange = () => { const o = mix([0, 1, 6, 7]); return mix([2, 3, 4, 5]).flatMap((c, i) => [c, o[i]]); };   // un volet du milieu, un du bord : on voit vite quelque chose
+const rate = m => (/^les /.test(m.nom) ? 'Plouf ! C’étaient ' : 'Plouf ! C’était ') + m.nom;
+const consigne = m => 'Trouve le mot mystère. Indice : ' + m.indice;
 function mot() {
   stop(); Object.assign(G, { tap: [], rate: 0, coups: 0, ordre: melange(), fin: '' });
   montre();
-  const m = MOTS[G.serie[G.i]]; say(THEMES[m.t].voix);
+  const m = MOTS[G.serie[G.i]]; say(consigne(m));
 }
 function montre() {
   $('home').hidden = $('end').hidden = true; $('game').hidden = false;
@@ -454,8 +484,8 @@ function carte(neuf) {
   const c = $('card'), m = cur(); c.className = neuf ? 'neuf' : '';
   c.innerHTML = image(G.serie[G.i]) + (G.fin ? '' : `<u>${G.ordre.map(() => '<i></i>').join('')}</u>${G.rate ? '' : '<span>?</span>'}`);
   if (!G.fin) volets();
-  $('theme').firstChild.textContent = THEMES[m.t].indice;
-  c.setAttribute('aria-label', G.fin ? 'Écouter : ' + m.nom : 'Image cachée. Indice : ' + THEMES[m.t].indice);
+  $('theme').firstChild.textContent = m.indice;
+  c.setAttribute('aria-label', G.fin ? 'Écouter : ' + m.nom : 'Image cachée. Indice : ' + m.indice);
 }
 function volets() {
   const v = $('card').querySelectorAll('i'); G.ordre.slice(0, G.rate).forEach(i => v[i].classList.add('vu'));
@@ -472,7 +502,7 @@ function clavier() {
   $('keys').innerHTML = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => { const t = G.tap.includes(c);
     return `<button type="button" data-c="${c}" class="${t ? (q.includes(c) ? 'oui' : 'non') : 'AEIOUY'.includes(c) ? 'v' : ''}">${ecrit(c)}</button>`; }).join('');
   $('keys').classList.toggle('off', !!G.fin); $('suite').hidden = !G.fin;
-  if (G.fin) $('msg').textContent = G.fin === 'oui' ? 'Bravo !' : 'Plouf ! C’était ' + cur().nom;
+  if (G.fin) $('msg').textContent = G.fin === 'oui' ? 'Bravo !' : rate(cur());
 }
 function barre() {
   $('dots').innerHTML = G.serie.map((_, i) => `<i class="${i < G.res.length ? (G.res[i] ? 'oui' : 'non') : i === G.i ? 'on' : ''}"></i>`).join('');
@@ -503,7 +533,7 @@ function finir(r) {
     if (!vus[G.L].includes(k)) { vus[G.L].push(k); save('trouves', vus); }
     $('rig').classList.add('gagne'); place(); confettis(); notes([[523, 0, .2], [659, .14, .2], [784, .28, .2], [1047, .42, .5]]);
     later(() => say('Bravo ! ' + m.nom, true), 700);
-  } else { later(plouf, 750); later(() => say('Plouf ! C’était ' + m.nom, true), 1300); }
+  } else { later(plouf, 750); later(() => say(rate(m), true), 1300); }
 }
 function aide() {
   if (!G || G.fin) return;
@@ -537,7 +567,7 @@ function icon() {
 $('levels').onclick = ev => { const x = ev.target.closest('.lvl'); if (x) { lvl = +x.dataset.l; save('niveau', lvl); notes([[520, 0, .12]]); accueil(); } };
 $('themes').onclick = ev => { const x = ev.target.closest('.th'); if (x) { notes([[440, 0, .1], [660, .1, .2]]); start(x.dataset.t); } };
 $('keys').onclick = ev => { const x = ev.target.closest('button'); if (x) joue(x.dataset.c); };
-$('card').onclick = () => { if (!G) return; say(G.fin ? cur().nom : THEMES[cur().t].voix); };
+$('card').onclick = () => { if (!G) return; say(G.fin ? cur().nom : consigne(cur())); };
 $('list').onclick = ev => { const x = ev.target.closest('button'); if (x) { say(MOTS[x.dataset.k].nom); notes([[520, 0, .1]], 'triangle', .06); } };
 $('help').onclick = aide;
 $('case').onclick = () => { petit = !petit; save('minuscules', petit); lettres(); clavier(); barre(); };
