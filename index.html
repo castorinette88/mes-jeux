@@ -23,15 +23,17 @@ body{background:#4cc3e6;color:var(--ink);font:20px/1.25 "Lilita One","Arial Roun
 main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(24px,3vh);
   padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 h1{font-weight:400;font-size:clamp(40px,min(11vw,13vh),88px);line-height:1;color:#fff;-webkit-text-stroke:.18em var(--ink);paint-order:stroke fill}
-nav{display:grid;gap:min(18px,3vh);width:100%;max-width:min(860px,72vh);grid-template-columns:repeat(2,1fr)}
-a{display:flex;flex-direction:column;background:#fff;border-radius:26px;padding:8px;color:inherit;text-decoration:none;text-align:center;box-shadow:0 6px 0 #2b1b3d44}
+nav{--n:2;--g:min(18px,2vh);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g);width:100%;max-width:min(860px,66vh)}
+a{width:calc((100% - (var(--n) - 1)*var(--g))/var(--n) - .1px);display:flex;flex-direction:column;background:#fff;border-radius:26px;padding:8px;color:inherit;text-decoration:none;text-align:center;box-shadow:0 6px 0 #2b1b3d44}
 a:active{transform:translateY(4px);box-shadow:0 2px 0 #2b1b3d44}
 a:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:19px}
 span{padding:8px 4px 4px;font-size:clamp(18px,2.4vh,30px)}
 #etat{font-size:clamp(17px,2.2vmin,26px);text-align:center;max-width:34em;min-height:1.25em}
-@media(orientation:landscape){nav{grid-template-columns:repeat(3,1fr);max-width:min(1240px,116vh)}}
-@media(orientation:landscape) and (max-height:500px){main{gap:8px}nav{max-width:104vh;gap:10px}h1{font-size:36px}span{padding:4px 2px 0;font-size:16px}#etat{font-size:15px}}
+@media(orientation:portrait) and (max-width:600px){img{aspect-ratio:2/1}span{padding:7px 0 3px;font-size:min(17px,4.2vw);white-space:nowrap}}
+@media(orientation:portrait) and (min-width:700px){nav{--n:3;max-width:900px}}
+@media(orientation:landscape){nav{--n:4;max-width:min(1300px,150vh)}}
+@media(orientation:landscape) and (max-height:500px){main{gap:8px}nav{--g:10px;max-width:150vh}h1{font-size:36px}span{padding:4px 2px 0;font-size:16px}#etat{font-size:15px}}
 </style>
 </head>
 <body>
@@ -44,6 +46,7 @@ span{padding:8px 4px 4px;font-size:clamp(18px,2.4vh,30px)}
     <a href="ballons/"><img src="img/ballons.jpg" alt=""><span>Ballons</span></a>
     <a href="orchestre/"><img src="img/orchestre.jpg" alt=""><span>Orchestre</span></a>
     <a href="coloriage/"><img src="img/coloriage.jpg" alt=""><span>Coloriage</span></a>
+    <a href="cherche/"><img src="img/cherche.jpg" alt=""><span>Cherche et trouve</span></a>
   </nav>
   <p id="etat" role="status"></p>
 </main>
