@@ -125,7 +125,7 @@ h2{font-size:clamp(36px,min(11vw,12vh),84px)}
 @media(prefers-reduced-motion:reduce){.mode,#intro div,#end>div{animation:none}}
 </style>
 <style>
-#menu{position:absolute;color:inherit;left:var(--pl);top:var(--pt);z-index:2}
+#menu{position:absolute;color:inherit;left:var(--pl,max(14px,env(safe-area-inset-left)));top:var(--pt,max(14px,env(safe-area-inset-top)));z-index:2}
 #home[hidden]~#menu{display:none}
 </style>
 </head>

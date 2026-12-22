@@ -103,9 +103,9 @@ main{position:relative;height:100%}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.conf{display:none}}
 </style>
 <style>
-#menu{position:absolute;color:inherit;left:var(--pl);top:var(--pt);z-index:2}
+#menu{position:absolute;color:inherit;left:var(--pl,max(14px,env(safe-area-inset-left)));top:var(--pt,max(14px,env(safe-area-inset-top)));z-index:2}
 #home[hidden]~#menu{display:none}
-@media(orientation:landscape){#menu{top:auto;bottom:var(--pb)}}
+@media(orientation:landscape){#menu{top:auto;bottom:var(--pb,max(14px,env(safe-area-inset-bottom)))}}
 </style>
 </head>
 <body>
