@@ -34,7 +34,7 @@ h2{font-size:clamp(36px,min(11vw,12vh),84px)}
 .round:active{transform:translateY(3px);box-shadow:0 1px 0 #2b1b3d44}
 .y{fill:var(--sun)!important;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 
-/* Accueil : le niveau, puis les dix pages */
+/* Accueil : le niveau, puis les pages, à faire défiler vers le bas */
 #home{position:relative;height:100%;padding:var(--pt) var(--pr) var(--pb) var(--pl);display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);gap:calc(var(--s)*.6)}
 #home h1{min-height:calc(var(--s)*2.7);display:grid;place-items:center;padding:0 calc(var(--s)*3.1)}
 #levels{display:flex;gap:10px;width:100%;max-width:640px;margin:auto}
@@ -42,7 +42,10 @@ h2{font-size:clamp(36px,min(11vw,12vh),84px)}
 .lvl[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 4px var(--ink)}
 .lvl i{display:flex;justify-content:center;height:calc(var(--s)*1.35);margin-bottom:.15em}
 .lvl svg{height:100%}
-#pages{display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:calc(var(--s)*.55)}
+#pages{display:grid;grid-template-columns:repeat(var(--col,2),minmax(0,1fr));grid-auto-rows:var(--haut,100px);gap:calc(var(--s)*.55);padding:0 4px 8px;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;position:relative}
+#pages::-webkit-scrollbar{display:none}
+#bas{position:absolute;left:50%;bottom:calc(var(--pb) + 4px);margin-left:calc(var(--s)*-1.350);background:var(--sun);box-shadow:0 0 0 4px var(--ink);animation:descend .8s ease-in-out infinite alternate}
+@keyframes descend{to{transform:translateY(-7px)}}
 .page{position:relative;border-radius:calc(var(--s)*.8);border:4px solid #fff;overflow:hidden;box-shadow:0 4px 0 #2b1b3d55;background:#fff}
 .page:active{transform:scale(.96)}
 .page>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -109,7 +112,7 @@ h2{font-size:clamp(36px,min(11vw,12vh),84px)}
 @media(orientation:landscape){
   #home{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.15fr)}
   #home h1{padding:0 0 0 calc(var(--s)*3.1);font-size:clamp(26px,min(4.2vw,12vh),72px)}
-  #pages{grid-column:1/-1;grid-template:repeat(2,minmax(0,1fr))/repeat(5,minmax(0,1fr))}
+  #pages{grid-column:1/-1}
   .lvl{display:flex;align-items:center;justify-content:center;gap:.3em;padding:.5em .3em;font-size:calc(var(--s)*.9)}
   .lvl i{margin:0;height:calc(var(--s)*.9)}
   #game{--col:calc(var(--s)*8.6);grid-template:auto auto minmax(0,1fr)/var(--col) minmax(0,1fr);gap:calc(var(--s)*.5) calc(var(--s)*.7)}
@@ -141,6 +144,7 @@ h2{font-size:clamp(36px,min(11vw,12vh),84px)}
   <h1>Cherche et trouve</h1>
   <div id="levels" role="group" aria-label="Niveau"></div>
   <div id="pages"></div>
+  <button id="bas" class="round" type="button" aria-label="Plus de pages" hidden><svg viewBox="0 0 24 24"><path d="M12 4v15M5 13l7 7 7-7"/></svg></button>
 <a id="menu" class="round" href="../" aria-label="Tous les jeux"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
 </main>
 <div id="game" hidden>
@@ -432,17 +436,40 @@ const DECOR = {
   bibliotheque: () => b(-62, -170, 124, 174, 4, '#8c5229') + [-160, -106, -52].map((y, k) => b(-54, y, 108, 46, 0, '#5a3216') + [0, 1, 2, 3, 4, 5].map(i => b(-50 + i * 17, y + 8 + (i * 7 + k * 5) % 12, 13, 38 - (i * 7 + k * 5) % 12, 1, ['#e8323c', '#2f7de0', '#ffc928', '#3fae52', '#ff8a2b', '#8a4fd0'][(i + k * 2) % 6])).join('')).join(''),
   congere: () => p('M-62 4Q-58 -34 -26 -34Q-8 -56 18 -38Q54 -38 62 4z', '#dbe8f4') + p('M-50 -6Q-44 -28 -22 -28Q-6 -46 14 -32Q30 -32 38 -20Q0 -24 -50 -6z', W),
   carton: (c = '#d9a066') => b(-46, -46, 92, 50, 3, c) + p('M-46 -46L-60 -30L-52 -26L-40 -42zM46 -46L60 -30L52 -26L40 -42z', shade(c, -.2)) + b(-9, -46, 18, 50, 0, shade(c, .35)),
+  serre: () => p('M-84 4V-74L0 -128L84 -74V4z', '#d5f2f4') + l('M-84 4V-74L0 -128L84 -74V4M-42 4V-100M42 4V-100M-84 -74H84M-84 -36H84M0 -128V-74', W, 6) + b(-22, -62, 44, 66, 2, '#8fd3c0') + [-64, 62].map(x => at(x - 16, -34, .34, OBJ.tomate[3]())).join(''),
+  epouvantail: () => b(-5, -110, 10, 114, 2, BR) + b(-62, -84, 124, 9, 3, BR) + p('M-50 -92H50V-70H26L30 -26H-30L-26 -70H-50z', '#e8323c') + l('M-10 -70V-30M12 -70V-30M-28 -50H28', '#ffc928', 4) + e(0, -112, 22, 21, '#f2cf8a') + e(-8, -114, 3, 3, K) + e(8, -114, 3, 3, K) + l('M-9 -104Q0 -97 9 -104') + e(0, -128, 36, 7, '#b8802e') + p('M-20 -128Q-16 -160 4 -162Q18 -156 20 -128z', '#d99a3e'),
+  canape: (c = '#3fae9f') => b(-98, -84, 196, 70, 20, c) + b(-84, -50, 168, 34, 9, shade(c, .25)) + l('M0 -48V-18', shade(c, -.1), 4) + b(-112, -62, 32, 58, 14, shade(c, -.18)) + b(80, -62, 32, 58, 14, shade(c, -.18)) + b(-92, -6, 12, 12, 3, BR) + b(80, -6, 12, 12, 3, BR) + b(-64, -72, 38, 32, 8, JA),
+  cadre: () => b(-60, -172, 120, 82, 4, '#c98a1c') + b(-51, -163, 102, 64, 1, '#bfe8f5') + p('M-51 -99V-120L-20 -146L10 -116L28 -130L51 -110V-99z', '#4fae5b') + e(32, -148, 8, 8, JA),
+  podium: () => p('M-84 4L-74 -44H74L84 4z', '#2f7de0') + e(0, -44, 74, 13, '#ffd23e') + [-52, -18, 18, 52].map(x => at(x - 13, -32, .26, p(ETOILE, W))).join('') + at(-46, -140, .95, OBJ.elephant[3]()),
+  gare: () => b(-96, -84, 192, 88, 2, '#f4dcae') + p('M-108 -80L-84 -116H84L108 -80z', '#b8503a') + b(-30, -140, 60, 60, 2, '#f4dcae') + p('M-38 -136L0 -170L38 -136z', '#b8503a') + e(0, -112, 17, 17, W) + l('M0 -112V-123M0 -112H8', K, 3.500) + [-78, -48, 32, 62].map(x => b(x, -60, 18, 30, 3, '#8fc9e0')).join('') + p('M-16 4V-40Q0 -60 16 -40V4z', '#7a4a2c'),
+  tour: () => p('M-18 4L-13 -112H13L18 4z', '#dfe6f0') + p('M-42 -146H42L30 -110H-30z', '#7fd0ee') + l('M-14 -146L-10 -110M14 -146L10 -110', W, 4) + b(-46, -156, 92, 12, 4, '#e8323c') + l('M0 -156V-184', G1, 4) + e(0, -186, 5, 5, '#e8323c'),
+  grosavion: () => at(-112, -152, 2.200, OBJ.avion[3]('#2f7de0', '#2461af', '#94bdef')) + l('M-46 -20V-4M40 -20V-4', G1, 5) + e(-46, -3, 9, 9, K) + e(40, -3, 9, 9, K),
+  pyramide: (c = '#e8b45a') => p('M0 -140L112 4H-112z', c) + p('M0 -140L112 4H34z', shade(c, -.18)) + l('M-22 -112H22M-46 -80H46M-68 -52H68M-90 -24H90', shade(c, -.12), 3),
+  portail: () => b(-104, -124, 24, 128, 3, '#c98a57') + b(80, -124, 24, 128, 3, '#c98a57') + p('M-112 -118Q0 -190 112 -118V-88Q0 -156 -112 -88z', '#3fae52') + `<text x="0" y="-122" font-size="34" fill="#fff" font-family="inherit" text-anchor="middle">ZOO</text>` + l('M-76 4V-72M-54 4V-78M-32 4V-82M76 4V-72M54 4V-78M32 4V-82M-78 -52H-28M28 -52H78M-78 -14H-28M28 -14H78', '#7a4a2c', 5),
+  labo: () => b(-108, -62, 216, 12, 3, W) + b(-98, -50, 196, 54, 3, '#6fa8c9') + l('M-34 -50V4M34 -50V4', '#5488a8', 4) + [[-98, 'V'], [-54, 'R'], [52, 'M']].map(([x, c]) => at(x, -118, .58, OBJ.potion[3](...({ V: ['#3fae52', '#2c8a42', '#a5dcae'], R: ['#e8323c', '#b0222c', '#f7a5a9'], M: ['#8a4fd0', '#6a36ad', '#cbb0ee'] })[c]))).join('') + b(0, -72, 36, 10, 3, K) + l('M8 -72Q38 -84 26 -112', G1, 7) + `<g transform="rotate(-30 14 -112)">${b(5, -138, 16, 46, 4, G1)}${b(3, -146, 20, 10, 3, K)}</g>`,
+  chaudron: () => at(0, 4, .5, DECOR.feu()) + e(0, -54, 62, 48, '#3a3350') + e(0, -88, 56, 14, '#5a4f78') + e(0, -88, 47, 10, '#7cd65c') + e(-18, -100, 9, 9, '#a6ea88') + e(10, -108, 12, 12, '#a6ea88') + e(28, -96, 6, 6, '#a6ea88') + lum(-36, -58, 6, 16, 15),
+  etabli: () => b(-112, -174, 224, 74, 4, '#d9b98a') + at(-100, -168, .6, OBJ.marteau[3]('#e8323c')) + at(-34, -168, .6, OBJ.scie[3]('#ff8a2b')) + at(32, -168, .6, OBJ.tournevis[3]('#3fae52', '#2c8a42')) + b(-112, -62, 224, 14, 3, '#a8683a') + b(-100, -48, 16, 52, 2, '#7a4a2c') + b(84, -48, 16, 52, 2, '#7a4a2c') + b(-60, -48, 120, 26, 2, '#8c5229') + e(0, -35, 5, 5, JA) + b(-70, -80, 52, 18, 3, '#e8323c') + l('M-56 -80V-88H-32V-80', K, 4),
+  pneus: () => [-14, -42, -70].map(y => b(-46, y - 12, 92, 28, 13, K) + l(`M-34 ${y + 2}H34`, '#5a4f78', 4)).join(''),
+  saloon: (c = '#c9824a') => b(-88, -124, 176, 128, 0, c) + p('M-96 -120V-150H-56V-172H56V-150H96V-120z', shade(c, -.25)) + b(-54, -160, 108, 30, 3, '#ffe9c0') + `<text x="0" y="-137" font-size="23" fill="${K}" font-family="inherit" text-anchor="middle">SALOON</text>` + b(-100, -86, 200, 9, 2, shade(c, -.35)) + l('M-90 -80V4M90 -80V4', shade(c, -.35), 7) + b(-24, -60, 48, 64, 0, K) + b(-24, -48, 22, 34, 3, '#e0ae72') + b(2, -48, 22, 34, 3, '#e0ae72') + b(-74, -60, 30, 34, 2, '#ffe98a') + b(44, -60, 30, 34, 2, '#ffe98a'),
+  grandcactus: () => l('M0 4V-118M0 -40H-34Q-42 -40 -42 -52V-78M0 -58H34Q42 -58 42 -68V-98', '#3f9e58', 26) + l('M-5 -6V-116M-46 -54V-76M38 -70V-96', '#6cc37a', 4) + e(0, -134, 11, 8, '#ff7fb0'),
+  chevalet: () => l('M-34 4L-6 -168M34 4L6 -168M0 -40V-160', BR, 8) + b(-58, -146, 116, 86, 3, W) + b(-50, -138, 100, 50, 0, '#8fd6f2') + p('M-50 -68V-96Q-24 -118 4 -94Q26 -108 50 -92V-68z', '#4fae5b') + e(28, -124, 9, 9, JA) + b(-64, -60, 128, 9, 3, BR),
+  iceberg: () => p('M-100 4L-74 -66L-44 -52L-12 -132L26 -84L46 -98L98 4z', '#e6f4fc') + p('M-12 -132L26 -84L46 -98L98 4H22L6 -64z', '#a8d3ec') + p('M-74 -66L-44 -52L-52 4H-100z', '#cbe6f5'),
+  champigeant: (c = '#e8323c') => p('M-28 4Q-16 -40 -22 -84H22Q16 -40 28 4z', '#fff3df') + p('M-92 -76Q-84 -166 0 -168Q84 -166 92 -76Q0 -54 -92 -76z', c) + [[-50, -104, 13], [-8, -140, 15], [44, -112, 14], [4, -92, 10], [-72, -82, 6], [74, -84, 6]].map(([x, y, q]) => e(x, y, q, q * .85, W)).join('') + b(-10, -34, 20, 38, 9, '#9a6236') + e(5, -14, 2, 2, JA),
+  sucettier: (c = '#ff7fb0') => b(-6, -94, 12, 98, 5, W) + l('M-4 -12L4 -22M-4 -36L4 -46M-4 -60L4 -70', '#e8323c', 4) + e(0, -126, 46, 46, c) + `<path d="M0 -126Q10 -136 14 -122Q10 -106 -8 -110Q-24 -122 -12 -142Q10 -156 28 -134Q36 -104 8 -92" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`,
+  ponton: () => b(-104, -26, 208, 14, 3, '#b87c48') + l('M-60 -26V-12M-20 -26V-12M20 -26V-12M60 -26V-12', '#8f5c33', 3) + [-90, 0, 84].map(x => b(x, -48, 13, 54, 3, BR)).join('') + at(-60, -98, .74, OBJ.canard[3]()),
+  penderie: () => l('M-100 4V-140M100 4V-140M-104 -140H104', G1, 8) + [['#e8323c', -78], ['#ffc928', -42], ['#2f7de0', -6], ['#3fae52', 30], ['#ff7fb0', 66]].map(([c, x]) => l(`M${x} -140V-128`, K, 3) + p(`M${x - 16} -124L${x} -130L${x + 16} -124L${x + 24} -96L${x + 13} -92L${x + 17} -40H${x - 17}L${x - 13} -92L${x - 24} -96z`, c) + p(`M${x} -130L${x + 16} -124L${x + 24} -96L${x + 13} -92L${x + 17} -40H${x + 4}z`, shade(c, -.15))).join(''),
   soleil: () => e(0, -120, 50, 50, '#ffffff55') + e(0, -120, 34, 34, '#ffe88a'),
   lunedecor: () => e(0, -128, 34, 34, '#fff1b8') + e(-10, -138, 6, 6, '#eedc92') + e(10, -120, 8, 8, '#eedc92')
 };
 
-/* ---------- Les 30 pages ----------
+/* ---------- Les 60 pages ----------
    t : titre · f : fond (dehors, dedans, partout) · c : couleurs [haut, bas du haut, sol] · s : dessin du sol
-   d : décor « nom:position:taille:couleur » · o : objets de la page */
+   d : décor « nom:position:taille:couleur » · o : objets de la page · eau : la mer à l'horizon · nuit : pas de nuages
+   Le rang d'une page dans ce tableau est aussi le nom de ses étoiles gardées : ajouter les nouvelles à la fin, puis dans ORDRE. */
 const PAGES = [
   /* facile */
   { t: 'La ferme', f: 'dehors', c: ['#7ccff0', '#d9f3f2', '#a8d86c'], s: 'herbe', d: 'soleil:.9:.8 arbre:.08:1 cloture:.62:.8 grange:.3:1 arbre:.92:.85', o: 'vache cochon mouton poule poussin canard lapin chien chat tracteur carotte mais pomme brouette oeuf botte' },
-  { t: 'La plage', f: 'dehors', c: ['#6ccbf0', '#c4eff5', '#ffe2a0'], s: 'sable', d: 'soleil:.72:.8 palmier:.12:1 parasol:.48:.9 phare:.92:.9', o: 'seau pelle crabe etoilemer coquillage ballon bouee lunettes chapeau glace pasteque bateau canardjaune poisson tortue' },
+  { t: 'La plage', f: 'dehors', eau: 1, c: ['#6ccbf0', '#c4eff5', '#ffe2a0'], s: 'sable', d: 'soleil:.72:.8 palmier:.12:1 parasol:.48:.9 phare:.92:.9', o: 'seau pelle crabe etoilemer coquillage ballon bouee lunettes chapeau glace pasteque bateau canardjaune poisson tortue' },
   { t: 'La chambre', f: 'dedans', c: ['#c3b2f0', '#c3b2f0', '#f2c48d'], s: 'planche', e: [.4, .98], d: 'lit:.17:.95', o: 'ours ballon voiture livre cube robot train chaussette lampe tambour reveil fusee crayon basket toupie lapin' },
   { t: 'Le jardin', f: 'dehors', c: ['#8fdcf5', '#e4f7e6', '#94d071'], s: 'herbe', d: 'soleil:.1:.8 cloture:.2:.8 cloture:.62:.8 arbre:.9:1.05 buisson:.42:.8', o: 'fleur tulipe papillon abeille coccinelle escargot arrosoir tomate fraise carotte grenouille oiseau champignon herisson chenille brouette' },
   { t: 'La cuisine', f: 'dedans', c: ['#ffd97a', '#ffd97a', '#dff0ee'], s: 'carreau', e: [.42, .98], d: 'frigo:.1:1 four:.28:.95', o: 'tasse theiere casserole fourchette banane pomme fromage pain lait oeuf gateau miel poire cerise pizza tomate' },
@@ -455,7 +482,7 @@ const PAGES = [
   { t: 'Le marché', f: 'dehors', c: ['#8fd6f2', '#f5f0d8', '#ecd9c0'], s: 'pave', d: 'etal:.2:1 etal:.78:1:#3fae52 arbre:.49:.9', o: 'pomme banane fraise cerise poire raisin pasteque citron ananas carotte tomate mais aubergine citrouille fromage pain miel oeuf champignon poisson' },
   { t: 'La forêt', f: 'dehors', c: ['#a5dfc4', '#e6f5d4', '#b9cf7a'], s: 'feuilles', d: 'pin:.06:1.05 arbre:.24:1:#6fae4c pin:.44:.9 arbre:.64:1.05:#d98a3a pin:.82:1 arbre:.97:1', o: 'renard hibou herisson ecureuil ours lapin champignon feuille escargot coccinelle araignee chenille fleur oiseau papillon serpent grenouille sac fraise miel' },
   { t: 'L’école', f: 'dedans', c: ['#a9dcf2', '#a9dcf2', '#efc992'], s: 'planche', e: [.62, .98], d: 'tableau:.3:1', o: 'livre crayon ciseaux sac globe pinceau palette pomme reveil cube de casquette ballon basket lunettes parapluie xylophone croissant avion cle' },
-  { t: 'L’île aux pirates', f: 'dehors', c: ['#5fc6ee', '#c4eff5', '#f8d88f'], s: 'sable', d: 'palmier:.08:1 navire:.45:1.05 palmier:.9:1.1', o: 'coffre carte longuevue pirate epee perroquet ancre boussole crabe couronne cle banane tortue coquillage bateau singe lanterne poisson etoilemer ananas' },
+  { t: 'L’île aux pirates', f: 'dehors', eau: 1, c: ['#5fc6ee', '#c4eff5', '#f8d88f'], s: 'sable', d: 'palmier:.08:1 navire:.45:1.05 palmier:.9:1.1', o: 'coffre carte longuevue pirate epee perroquet ancre boussole crabe couronne cle banane tortue coquillage bateau singe lanterne poisson etoilemer ananas' },
   { t: 'La ville', f: 'dehors', c: ['#8ccbf0', '#e6f2f2', '#b9c0cc'], s: 'route', d: 'immeuble:.07:1 boutique:.27:1 immeuble:.46:.95:#7fb5e0 immeuble:.62:1.08:#e88a8a boutique:.8:.95:#ff8a2b immeuble:.97:1:#9b8fd8', o: 'voiture bus camion velo trottinette cone chien chat oiseau parapluie valise casquette pizza glace sac tracteur lunettes baudruche train ballon' },
   { t: 'L’espace', f: 'partout', c: ['#2a2560', '#4a3a92', '#8f86b8'], s: 'espace', d: 'dome:.2:.9 rocher:.5:.5:#7a719f rocher:.9:.8:#7a719f', o: 'fusee etoile lune planete soucoupe astronaute robot longuevue boussole globe pomme livre casque avion sousmarin os cle lampe' },
   { t: 'La fête foraine', f: 'dehors', c: ['#58c4ea', '#d8f5f0', '#ffd9a0'], s: 'confetti', d: 'roue:.16:1 chapiteau:.52:1.05 boutique:.87:.95:#e8323c', o: 'baudruche bonbon sucette glace donut ours toupie canardjaune trompette tambour chapeau cadeau pizza elephant lion singe ballon perroquet robot cupcake' },
@@ -467,14 +494,49 @@ const PAGES = [
   { t: 'Le magasin de jouets', f: 'dedans', c: ['#ffb3c8', '#ffb3c8', '#ffe9b8'], s: 'carreau', e: [.32, .98], d: 'caisse:.15:1:#2f7de0', o: 'ours robot voiture camion train avion fusee bateau toupie cube de cerfvolant tambour ballon xylophone dino soucoupe bus velo trottinette guitare lapin panda canardjaune crayon baudruche' },
   { t: 'La pâtisserie', f: 'dedans', c: ['#b8e3d2', '#b8e3d2', '#f7dcc4'], s: 'carreau', e: [.42, .98], d: 'vitrine:.21:1', o: 'gateau cupcake donut croissant pain glace bonbon sucette cerise fraise miel lait oeuf theiere tasse fourchette casserole pizza fromage chapeau citron banane pomme sucredorge bougie balai' },
   { t: 'Le grenier', f: 'dedans', c: ['#c99a6a', '#c99a6a', '#e8c594'], s: 'planche', e: [.5, .96], d: 'poutre:.27:1 malle:.27:.9', o: 'valise lampe livre reveil globe araignee chauvesouris parapluie chapeau guitare tambour ours toupie train cle lanterne chat carte longuevue bougie balai robot de luge patin casque' },
-  { t: 'La maison hantée', f: 'dehors', c: ['#4a3b86', '#a874b8', '#8f9a6a'], s: 'pave2', d: 'lunedecor:.14:1 arbremort:.12:1 manoir:.45:1.1 arbremort:.76:.9 arbremort:.95:1.05', o: 'fantome chauvesouris citrouille araignee chapeausorciere potion bougie hibou chat balai os lanterne serpent grenouille cle bonbon champignon livre sucette feuille parapluie escargot lune coffre reveil' },
+  { t: 'La maison hantée', f: 'dehors', nuit: 1, c: ['#4a3b86', '#a874b8', '#8f9a6a'], s: 'pave2', d: 'lunedecor:.14:1 arbremort:.12:1 manoir:.45:1.1 arbremort:.76:.9 arbremort:.95:1.05', o: 'fantome chauvesouris citrouille araignee chapeausorciere potion bougie hibou chat balai os lanterne serpent grenouille cle bonbon champignon livre sucette feuille parapluie escargot lune coffre reveil' },
   { t: 'L’atelier du père Noël', f: 'dedans', c: ['#e58b7c', '#e58b7c', '#f0cfa0'], s: 'planche', e: [.52, .98], d: 'cheminee:.16:1 grandsapin:.39:1', o: 'cadeau sucredorge boule cloche bonhomme sapin luge patin bonnet moufle chaussette etoile bougie ours train tambour robot marteau pinceau ciseaux lanterne toupie voiture croissant tasse pingouin cube' },
   { t: 'Le chantier', f: 'dehors', c: ['#8ccbf0', '#fbeed0', '#e8c58a'], s: 'sable', d: 'echafaudage:.2:1 grueatour:.52:1.1 echafaudage:.85:.85', o: 'grue camion brouette marteau scie tournevis casque cone echelle pelle seau botte tracteur cle pain tasse chien oiseau reveil sac ballon pinceau valise os chat lunettes' },
   { t: 'La salle de musique', f: 'dedans', c: ['#ffcf70', '#ffcf70', '#d9a3b8'], s: 'tapis', e: [.6, .92], d: 'rideau:.045:1 piano:.33:1', o: 'guitare trompette tambour xylophone cloche livre lampe chapeau perroquet chat fleur grenouille reveil cle couronne lunettes bougie chien crayon poule ballon oiseau canard etoile robot parapluie' },
   { t: 'Le monde des dinosaures', f: 'dehors', c: ['#ffbe8a', '#ffe9c0', '#b5cf78'], s: 'herbe', d: 'palmier:.06:1 volcan:.36:1.1 fougere:.58:.8 volcan:.8:.8 palmier:.95:1.05', o: 'dino oeuf os tortue croco serpent feuille cactus champignon fleur papillon grenouille araignee coccinelle escargot sac jumelles boussole pelle casque carte lanterne banane perroquet chenille herisson' },
-  { t: 'Le grand bazar', f: 'dedans', c: ['#8fb4ee', '#8fb4ee', '#ffe0a8'], s: 'planche', e: [.36, .98], d: 'bibliotheque:.15:1.05', o: '*' }
+  { t: 'Le grand bazar', f: 'dedans', c: ['#8fb4ee', '#8fb4ee', '#ffe0a8'], s: 'planche', e: [.36, .98], d: 'bibliotheque:.15:1.05', o: '*' },
+  /* moyen, suite */
+  { t: 'Le potager', f: 'dehors', c: ['#8fd6f2', '#eef7dc', '#c9a878'], s: 'pave2', d: 'soleil:.93:.8 cloture:.1:.8 serre:.34:1 epouvantail:.64:1.05 arbre:.86:1', o: 'carotte tomate mais citrouille aubergine fraise pomme poire champignon arrosoir pelle seau brouette lapin escargot coccinelle chenille poule herisson fleur botte' },
+  { t: 'Le lac', f: 'dehors', eau: 1, c: ['#7ccff0', '#dcf5ee', '#a8d36f'], s: 'herbe', d: 'pin:.05:1 ponton:.36:1.1 arbre:.68:1 pin:.86:.95 pin:.97:1.05', o: 'canard grenouille poisson bateau bouee tortue papillon oiseau chapeau lunettes seau botte sac pain fromage pasteque ballon velo serpent jumelles escargot' },
+  { t: 'La bibliothèque', f: 'dedans', c: ['#9fc7b4', '#9fc7b4', '#e3b982'], s: 'tapis', e: [.66, .98], d: 'bibliotheque:.12:1 bibliotheque:.36:1:#8c5229', o: 'livre lampe globe reveil crayon lunettes chat tasse carte bougie sac cle ours parapluie longuevue hibou couronne dino fusee pinceau ciseaux' },
+  { t: 'Le salon', f: 'dedans', c: ['#f7c6a0', '#f7c6a0', '#d9b48a'], s: 'tapis', e: [.72, .98], d: 'cadre:.12:.9 canape:.42:1.05', o: 'chat chien lampe livre reveil cactus tasse theiere bougie cle lunettes parapluie chaussette robot voiture de cube guitare globe balai valise tulipe' },
+  { t: 'Le cirque', f: 'dedans', c: ['#5b63c9', '#5b63c9', '#f3cf8a'], s: 'confetti', d: 'rideau:.04:1 guirlande:.3:.9 podium:.52:1 guirlande:.76:.9 chapiteau:.9:.8', o: 'lion tigre elephant singe ours ballon baudruche tambour trompette chapeau etoile velo toupie sucette glace bonbon perroquet cadeau xylophone croco couronne' },
+  { t: 'La gare', f: 'dehors', c: ['#8ccbf0', '#f3eee0', '#c2b8ae'], s: 'route', d: 'arbre:.05:1 gare:.36:1 immeuble:.7:1:#7fb5e0 arbre:.93:1.05', o: 'train valise sac reveil parapluie livre bus voiture velo chien chat casquette lunettes croissant tasse pizza guitare ours trottinette cloche chapeau cadeau' },
+  { t: 'L’aéroport', f: 'dehors', c: ['#6cc3f2', '#e2f3f7', '#c3cad6'], s: 'route', d: 'tour:.09:1.1 grosavion:.44:.95 boutique:.83:1:#2f7de0', o: 'avion valise sac lunettes casquette bus camion voiture globe reveil livre jumelles cone casque chapeau ours tasse croissant parapluie oiseau fusee trottinette' },
+  { t: 'L’oasis', f: 'dehors', eau: 1, c: ['#ffc77a', '#fff0c4', '#f2cc7e'], s: 'sable', d: 'soleil:.6:1 palmier:.08:1.05 palmier:.24:.85 pyramide:.48:.8 palmier:.78:.9 palmier:.93:1.1', o: 'serpent tortue cactus singe perroquet ananas banane pasteque citron chapeau lunettes sac carte boussole jumelles lanterne theiere croco oiseau coffre os' },
+  { t: 'Le zoo', f: 'dehors', c: ['#7ccff0', '#e6f7df', '#b5dc7f'], s: 'pave2', d: 'arbre:.05:1 portail:.35:1 palmier:.66:1 arbre:.9:1.1', o: 'lion tigre elephant girafe singe panda ours pingouin croco serpent tortue perroquet renard hibou glace baudruche jumelles casquette sac banane carte' },
+  { t: 'L’automne', f: 'dehors', c: ['#a9d3e6', '#fbe9c8', '#d9b45c'], s: 'feuilles', d: 'arbre:.05:1:#e07a2c arbre:.24:.9:#d9a52e chalet:.48:.95 arbre:.73:1.05:#c9502e arbre:.93:1:#e8932e', o: 'feuille champignon citrouille ecureuil herisson hibou renard pomme poire raisin mais parapluie botte bonnet escargot brouette balai araignee miel velo chien oiseau' },
+  /* difficile, suite */
+  { t: 'Le port', f: 'dehors', eau: 1, c: ['#6ccbf0', '#dff3f2', '#d3c3ae'], s: 'pave', d: 'phare:.07:1.05 navire:.32:1.05 etal:.63:.95:#2f7de0 boutique:.9:1:#e8323c', o: 'bateau ancre bouee poisson crabe etoilemer coquillage pieuvre seau lanterne longuevue botte casquette chat oiseau valise camion velo cone parapluie echelle balai pirate coffre glace pain boussole jumelles sousmarin' },
+  { t: 'L’épave engloutie', f: 'partout', c: ['#2f8fb8', '#123f78', '#c9b98a'], s: 'mer', d: 'algue:.06:1.1 epave:.4:1.25 corail:.68:1:#ff7fb0 rocher:.84:.8 algue:.96:1', o: 'poisson crabe etoilemer coquillage pieuvre meduse baleine tortue sousmarin coffre ancre bouee couronne epee cle boussole longuevue bouclier lanterne pirate serpent croco botte tasse potion lunettes' },
+  { t: 'La planète rouge', f: 'partout', c: ['#5a1f4a', '#c9543f', '#d9774a'], s: 'espace', d: 'rocher:.1:1:#a8503a dome:.36:1 rocher:.62:.7:#a8503a volcan:.88:.8', o: 'fusee soucoupe astronaute etoile planete lune robot longuevue boussole globe casque marteau tournevis pelle sac lampe livre reveil avion os pomme banane chat chien ours cactus' },
+  { t: 'Le marché de Noël', f: 'dehors', nuit: 1, c: ['#2c3f86', '#8f8fd0', '#e8eef8'], s: 'neige', d: 'chalet:.1:1 etal:.36:.95 grandsapin:.6:1.1 etal:.86:.95:#3fae52', o: 'cadeau sucredorge boule cloche bonhomme sapin bonnet moufle chaussette bougie etoile lanterne tasse gateau cupcake croissant miel pomme ours toupie train patin luge botte fromage pain donut chien chat' },
+  { t: 'Le laboratoire', f: 'dedans', c: ['#b9d8e6', '#b9d8e6', '#e6edf0'], s: 'carreau', e: [.5, .98], d: 'labo:.24:1.1', o: 'potion lunettes livre crayon reveil robot globe lampe ciseaux grenouille araignee chenille papillon champignon cactus oeuf citron pomme lait cle dino os fusee soucoupe planete tournevis casque sac tasse' },
+  { t: 'La cabane de la sorcière', f: 'dedans', c: ['#7a5a9e', '#7a5a9e', '#b58a68'], s: 'planche', e: [.56, .98], d: 'bibliotheque:.12:1 chaudron:.38:1.1', o: 'chapeausorciere potion balai chat araignee chauvesouris grenouille hibou citrouille champignon livre bougie lanterne serpent cle os fantome escargot feuille lune etoile casserole pomme bonbon sucette reveil theiere' },
+  { t: 'Le garage', f: 'dedans', c: ['#c9d3dc', '#c9d3dc', '#a9b0bb'], s: 'carreau', e: [.62, .98], d: 'etabli:.24:1.05 pneus:.5:.9', o: 'voiture camion bus velo trottinette tracteur marteau scie tournevis casque cone echelle seau balai cle lampe botte pinceau valise ballon luge casquette tasse chien parapluie robot brouette guitare' },
+  { t: 'La jungle la nuit', f: 'dehors', nuit: 1, c: ['#16305e', '#3f8f86', '#4f9463'], s: 'herbe', d: 'lunedecor:.72:1 palmier:.07:1.05:#2c7a4a fougere:.24:1 arbre:.42:1.1:#2c7f58 liane:.58:1 fougere:.76:.9 palmier:.94:1.1', o: 'singe tigre perroquet serpent croco grenouille papillon araignee chauvesouris hibou banane ananas elephant tortue panda chenille coccinelle fleur jumelles carte chapeau lanterne sac longuevue coffre couronne etoile lion' },
+  { t: 'Le village de montagne', f: 'dehors', c: ['#8fc3ee', '#eef6fb', '#f4f8fc'], s: 'neige', d: 'pinneige:.04:1 chalet:.22:1 pinneige:.42:.9 chalet:.6:.9 pinneige:.79:1 pinneige:.94:1.1', o: 'bonhomme luge patin bonnet moufle echelle renard ours hibou lapin lanterne botte tasse chien fromage pain miel cloche vache mouton sac parapluie bougie theiere gateau lunettes guitare ecureuil poule' },
+  { t: 'Le parc d’attractions', f: 'dehors', nuit: 1, c: ['#3a2f86', '#e07aa8', '#f0c9a0'], s: 'confetti', d: 'roue:.12:1.05 boutique:.34:.9:#ff8a2b chapiteau:.6:1.05 roue:.89:.9', o: 'baudruche bonbon sucette glace donut ours toupie canardjaune trompette tambour chapeau cadeau pizza elephant lion singe ballon perroquet robot cupcake train fusee avion voiture etoile lunettes panda sac' },
+  { t: 'Le Far West', f: 'dehors', c: ['#ffb069', '#ffe8b8', '#e0a868'], s: 'sable', d: 'grandcactus:.05:1 saloon:.3:1 grandcactus:.55:.9 saloon:.78:.9:#b86a4a grandcactus:.96:1.05', o: 'cactus chapeau botte serpent lanterne cle coffre guitare carte sac cloche echelle brouette vache cochon poule mais tasse casserole tortue os pelle bouclier train boussole mouton hibou etoile citrouille' },
+  { t: 'Les pyramides', f: 'dehors', c: ['#6fc6ec', '#fdf0cc', '#efc77a'], s: 'sable', d: 'palmier:.06:.95 pyramide:.34:1.1 pyramide:.7:.9:#dba24c palmier:.94:1.05', o: 'chat serpent croco coffre couronne cle carte boussole longuevue lanterne os pelle seau pinceau chapeau lunettes jumelles sac tortue araignee papillon oiseau livre bougie bouclier echelle ananas raisin casque' },
+  { t: 'La chambre en désordre', f: 'dedans', c: ['#9ed3e8', '#9ed3e8', '#e8b98a'], s: 'planche', e: [.58, .98], d: 'lit:.15:.95:#e8323c armoire:.44:1', o: 'chaussette basket bonnet casquette livre crayon ciseaux ours robot voiture train cube de ballon toupie dino reveil lampe guitare tambour xylophone sac fusee avion moufle palette banane tasse cerfvolant lapin' },
+  { t: 'Le magasin d’habits', f: 'dedans', c: ['#f0b8d6', '#f0b8d6', '#f7e6cf'], s: 'carreau', e: [.64, .98], d: 'penderie:.22:1.05 miroir:.51:1', o: 'chapeau bonnet casquette chaussette moufle botte basket lunettes sac parapluie valise couronne ciseaux reveil peigne patin casque chapeausorciere bouee lampe cadeau tasse chien fleur cle papillon miel' },
+  { t: 'L’atelier du peintre', f: 'dedans', c: ['#ffe3a0', '#ffe3a0', '#d3ad84'], s: 'planche', e: [.58, .98], d: 'fenetre:.12:1 chevalet:.36:1.1', o: 'pinceau palette crayon ciseaux livre seau tasse lampe tulipe fleur pomme poire raisin banane citron chat oiseau papillon chapeau echelle bougie theiere lunettes coquillage feuille globe perroquet' },
+  { t: 'Le festin du roi', f: 'dedans', c: ['#a8524a', '#a8524a', '#d9c3a0'], s: 'tapis', e: [.62, .92], d: 'rideau:.045:1:#8a4fd0 table:.34:1', o: 'couronne epee bouclier fourchette pain fromage raisin pomme poire gateau cupcake pizza tomate carotte citron ananas miel lait bougie trompette tambour chat chien coffre livre cle casserole tasse cerise poule' },
+  { t: 'La banquise', f: 'dehors', eau: 1, c: ['#8f9fe0', '#ffd9dc', '#eaf4fb'], s: 'neige', d: 'iceberg:.14:1 igloo:.45:1 iceberg:.77:1.1', o: 'pingouin ours renard baleine poisson bonhomme luge patin bonnet moufle botte lanterne tasse sac jumelles boussole carte pelle etoilemer crabe ancre bateau bouee chaussette lapin hibou longuevue theiere' },
+  { t: 'La forêt enchantée', f: 'dehors', nuit: 1, c: ['#5a3a9e', '#f0a8cf', '#8fc79a'], s: 'herbe', d: 'arbre:.05:1.05:#b06ad0 champigeant:.27:.9 arbre:.5:1:#e07ab0 champigeant:.73:1:#8a4fd0 arbre:.95:1.1:#6a8fe0', o: 'champignon fleur tulipe papillon coccinelle escargot chenille hibou renard lapin herisson ecureuil grenouille couronne potion cle coffre livre lanterne etoile lune dino epee miel fraise feuille chapeausorciere oiseau' },
+  { t: 'Le royaume des bonbons', f: 'dehors', c: ['#ffb3d3', '#fff0d9', '#c9efd6'], s: 'confetti', d: 'sucettier:.06:1 sucettier:.22:.8:#8a4fd0 chateau:.48:1:#ff9ec4 sucettier:.74:.85:#2f7de0 sucettier:.93:1.05:#ff8a2b', o: 'bonbon sucette glace cupcake donut gateau sucredorge miel fraise cerise croissant pizza pomme oeuf ours couronne cadeau baudruche etoile papillon lapin poussin fleur tasse lait champignon cle panda' },
+  { t: 'Le méga bazar', f: 'dedans', c: ['#f2b56a', '#f2b56a', '#cfe3ea'], s: 'carreau', e: [.4, .98], d: 'armoire:.12:1:#b87c48 malle:.28:.75', o: '*' }
 ];
 
+const suite = (a, n) => Array.from({ length: n }, (_, i) => a + i);
+const ORDRE = [suite(0, 10), [...suite(10, 10), ...suite(30, 10)], [...suite(20, 10), ...suite(40, 20)]];  // pages du facile, du moyen, du difficile
+const LIVRE = ORDRE.flat(), niv = num => ORDRE.findIndex(a => a.includes(num)), rang = num => { const a = ORDRE[niv(num)]; return a.indexOf(num) / (a.length - 1); };
 const ligne = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
 /* motifs du sol, x et y viennent d'un tirage fixe */
 const SOL = {
@@ -496,8 +558,8 @@ function fond(P, w, h, hz, rnd, planches) {
   const r = n => +n.toFixed(1), sol = P.f === 'partout' ? h * .84 : hz;
   s += `<path fill="url(#${id})" d="M0 0H${w}V${r(sol + 30)}H0z"/>`;
   if (P.f === 'dehors') {
-    if (P.t !== 'La maison hantée') s += ligne(3, i => `<g opacity=".8" transform="translate(${r(w * (.2 + i * .32))} ${r(hz * (.2 + i % 2 * .16))}) scale(${r(k * (.9 - i * .15))})">${e(0, 0, 34, 13, W) + e(-12, -9, 15, 13, W) + e(10, -13, 18, 17, W)}</g>`);
-    const m = /plage|île/.test(P.t), col = m ? '#3aa6d8' : shade(c3, .3);
+    if (!P.nuit) s += ligne(3, i => `<g opacity=".8" transform="translate(${r(w * (.2 + i * .32))} ${r(hz * (.2 + i % 2 * .16))}) scale(${r(k * (.9 - i * .15))})">${e(0, 0, 34, 13, W) + e(-12, -9, 15, 13, W) + e(10, -13, 18, 17, W)}</g>`);
+    const m = P.eau, col = m ? '#3aa6d8' : shade(c3, .3);
     s += m ? `<path fill="${col}" d="M0 ${r(hz * .72)}H${w}V${r(hz + 20)}H0z"/>` + ligne(6, i => l(`M${r(w * (i / 6 + .03))} ${r(hz * (.8 + i % 2 * .08))}q${r(8 * u)} ${r(-6 * u)} ${r(16 * u)} 0t${r(16 * u)} 0`, '#ffffff99', 2.5 * u))
       : `<path fill="${col}" d="M0 ${r(hz * .84)}Q${r(w * .2)} ${r(hz * .62)} ${r(w * .42)} ${r(hz * .82)}T${w} ${r(hz * .76)}V${r(hz + 30)}H0z"/>`;
   }
@@ -527,10 +589,11 @@ function fond(P, w, h, hz, rnd, planches) {
 }
 
 /* ---------- Réglages faciles à modifier ---------- */
-const NIVEAUX = [                                                                   // n : nombre d'objets dans l'image, q : nombre de choses à trouver, taille : place prise par chaque objet
-  { nom: 'Facile', n: [14, 20], q: 4, taille: .86 },
-  { nom: 'Moyen', n: [28, 40], q: 6, taille: .98 },
-  { nom: 'Difficile', n: [46, 60], q: 8, taille: 1.08 }
+const NIVEAUX = [                                                                   // n : nombre d'objets dans l'image, q : nombre de choses à trouver, taille : place prise par chaque objet,
+                                                                                    // caches : combien d'objets à trouver sont à moitié cachés (première et dernière page), leurres : combien d'autres le sont aussi
+  { nom: 'Facile', n: [14, 20], q: 4, taille: .86, caches: [0, 0], leurres: 0 },
+  { nom: 'Moyen', n: [28, 40], q: 6, taille: .98, caches: [1, 1], leurres: 2 },
+  { nom: 'Difficile', n: [46, 60], q: 8, taille: 1.08, caches: [3, 5], leurres: 4 }
 ];
 const AIDE = 20000;                                                                 // sans rien trouver pendant 20 s, la loupe se met à bouger
 const COUL = { R: ['#e8323c', 'rouge', 'rouge'], B: ['#2f7de0', 'bleu', 'bleue'], J: ['#ffc928', 'jaune', 'jaune'], V: ['#3fae52', 'vert', 'verte'], M: ['#8a4fd0', 'violet', 'violette'], P: ['#ff7fb0', 'rose', 'rose'], O: ['#ff8a2b', 'orange', 'orange'] };
@@ -540,9 +603,9 @@ const melange = (a, r) => { a = [...a]; for (let i = a.length; i > 1;) { const j
 
 /* ---------- Le contenu d'une page : toujours le même pour un même numéro et un même tour ---------- */
 function contenu(num, tour0, grand, mini) {
-  const P = PAGES[num], L = num / 10 | 0, N = NIVEAUX[L], r = hasard(num * 977 + tour0 * 7919 + 5);
+  const P = PAGES[num], L = niv(num), N = NIVEAUX[L], r = hasard(num * 977 + tour0 * 7919 + 5);
   const sac = melange(P.o === '*' ? Object.keys(OBJ) : P.o.split(' '), r);
-  const nb = mini || Math.round((N.n[0] + (N.n[1] - N.n[0]) * (num % 10) / 9) * (grand ? [1, 1.25, 1.5][L] : 1));
+  const nb = mini || Math.round((N.n[0] + (N.n[1] - N.n[0]) * rang(num)) * (grand ? [1, 1.25, 1.5][L] : 1));
   const teinte = k => { const c = OBJ[k][2]; return c ? c[r() * c.length | 0] : ''; };
   const max = Math.max(1, Math.round(nb * .14)); let vol = 0;                       // pas trop d'objets dans le ciel
   const but = [], tout = [], ciel = k => P.f === 'dehors' && OBJ[k][4] ? 1 : 0;
@@ -551,20 +614,40 @@ function contenu(num, tour0, grand, mini) {
     if (ciel(k) && ++vol > max) continue;
     but.push({ k, c: L ? teinte(k) : OBJ[k][2] ? OBJ[k][2][0] : '', q: 1 });
   }
-  if (!mini && L === 1 && num % 10 >= 5) but[0].q = 2;                               // milieu du livre : un objet à trouver deux fois
-  if (!mini && L === 2) { but[0].q = 3; if (num % 10 >= 5) but[1].q = 2; }
+  if (!mini && L === 1 && rang(num) >= .5) but[0].q = 2;                               // milieu du livre : un objet à trouver deux fois
+  if (!mini && L === 2) { but[0].q = 3; if (rang(num) >= .5) but[1].q = 2; }
   vol = Math.min(vol, max);
   but.forEach((t, i) => { for (let j = 0; j < t.q; j++) tout.push({ k: t.k, c: t.c, but: i }); });
   if (L) but.forEach(t => {                                                         // les pièges : le même objet dans une autre couleur
     const a = [...OBJ[t.k][2]].filter(c => c !== t.c); if (!a.length || ciel(t.k)) return;
     t.piege = 1; for (let j = 0; j < L; j++) tout.push({ k: t.k, c: a[(j + (r() * 9 | 0)) % a.length], but: -1 });
   });
+  if (!mini) {                                                                      // à moitié cachés : d'abord ceux qu'on ne cherche qu'une fois
+    let n = Math.round(N.caches[0] + (N.caches[1] - N.caches[0]) * rang(num));
+    [...but.keys()].reverse().forEach(i => { if (n && !ciel(but[i].k)) { tout.find(o => o.but === i).demi = 1; n--; } });
+  }
   const vus = but.map(t => t.k), reste = sac.filter(k => !vus.includes(k));
   for (let i = 0; tout.length < nb && i < 400; i++) { const k = reste[i % reste.length]; if (ciel(k) && ++vol > max) continue; tout.push({ k, c: teinte(k), but: -1 }); }
+  if (!mini) tout.filter(o => o.but < 0 && !ciel(o.k)).slice(-N.leurres || tout.length).forEach(o => o.demi = 1);
   return { but, tout: tout.map((o, id) => ({ ...o, id, ciel: ciel(o.k) })) };
 }
 
-const CACHE = { herbe: ['buisson'], pave2: ['buisson'], feuilles: ['buisson', '#d98a3a'], sable: ['rocher'], neige: ['congere'], pave: ['carton'], route: ['carton'], planche: ['carton'], carreau: ['carton', '#7fc4d6'], tapis: ['carton', '#8a7fd0'], confetti: ['carton', '#ff8fae'], mer: ['algue'], espace: ['rocher', '#8f86b8'] };
+/* ---------- Les cachettes : elles couvrent exactement la moitié du dessin ----------
+   MOITIE : pour chaque objet, la hauteur (0 en haut, 100 en bas) qui coupe son dessin en deux parts égales */
+const MOITIE = {lion: 55, elephant: 50, girafe: 63, singe: 60, cochon: 59, vache: 60, chat: 61, chien: 58, lapin: 61, grenouille: 55, pingouin: 56, panda: 54, tigre: 60, ours: 55, renard: 63, poussin: 55, mouton: 51, hibou: 54, canard: 56, poule: 58, tortue: 61, serpent: 53, croco: 64, perroquet: 44, herisson: 67, ecureuil: 57, oiseau: 52, papillon: 47, abeille: 51, coccinelle: 55, escargot: 60, chenille: 70, araignee: 57, pomme: 54, banane: 63, fraise: 51, cerise: 69, poire: 62, raisin: 50, pasteque: 57, citron: 54, ananas: 58, carotte: 46, tomate: 58, mais: 55, champignon: 45, citrouille: 58, aubergine: 61, fromage: 59, pain: 51, croissant: 46, oeuf: 55, lait: 57, gateau: 67, cupcake: 55, glace: 41, bonbon: 50, sucette: 36, donut: 52, pizza: 42, miel: 55, tasse: 56, theiere: 60, casserole: 54, fourchette: 36, cle: 59, lampe: 44, reveil: 50, livre: 51, crayon: 46, ciseaux: 66, parapluie: 36, bougie: 67, brosse: 42, savon: 58, peigne: 46, canardjaune: 60, balai: 69, valise: 55, lunettes: 54, chapeau: 65, bonnet: 55, casquette: 54, chaussette: 57, moufle: 51, botte: 62, basket: 67, ballon: 53, baudruche: 39, voiture: 58, camion: 56, bus: 50, train: 53, avion: 55, fusee: 58, bateau: 67, robot: 56, toupie: 55, cube: 51, cerfvolant: 38, tambour: 57, guitare: 63, trompette: 51, xylophone: 53, de: 50, velo: 57, trottinette: 76, cadeau: 56, bouee: 52, fleur: 39, tulipe: 39, feuille: 49, arrosoir: 58, cactus: 53, poisson: 50, crabe: 57, etoilemer: 51, coquillage: 50, pieuvre: 52, meduse: 41, baleine: 55, ancre: 61, coffre: 55, sousmarin: 60, seau: 55, pelle: 63, couronne: 59, epee: 51, bouclier: 44, fantome: 51, chauvesouris: 44, chapeausorciere: 68, potion: 63, dino: 50, os: 50, pirate: 37, carte: 51, longuevue: 46, etoile: 51, lune: 57, planete: 51, soucoupe: 53, astronaute: 53, marteau: 34, scie: 51, tournevis: 34, casque: 55, cone: 65, tracteur: 57, grue: 56, brouette: 50, echelle: 54, bonhomme: 56, sapin: 60, luge: 58, patin: 54, sucredorge: 34, boule: 59, cloche: 52, lanterne: 55, sac: 57, jumelles: 57, boussole: 54, pinceau: 53, palette: 47, globe: 49};
+const galet = (c, plus) => p('M-56 52V20Q-56 -2 -34 -1Q0 -5 34 -1Q56 -2 56 20V52z', c) + p('M56 20V52H22Q38 24 34 -1Q56 -2 56 20z', shade(c, -.13)) + plus;
+const CACHETTE = {
+  haie: c => [-44, -15, 15, 44].map((x, i) => e(x, 15, 19, i % 2 ? 18 : 16, i % 2 ? c : shade(c, -.08))).join('') + b(-60, 12, 120, 40, 12, c) + [[-36, 22], [-8, 32], [22, 20], [42, 36], [-26, 42], [10, 44]].map(([x, y]) => l(`M${x - 5} ${y + 3}Q${x} ${y - 5} ${x + 5} ${y + 3}`, shade(c, -.2), 3)).join(''),
+  feuilles: c => CACHETTE.haie(c) + [[-40, 4, '#c9502e'], [-12, 14, '#ffc928'], [18, 6, '#c9502e'], [30, 22, '#ffc928']].map(([x, y, f], i) => at(x, y, .22, OBJ.feuille[3](f, shade(f, -.25)), i * 40)).join(''),
+  rocher: c => galet(c, e(-24, 16, 9, 5, shade(c, .2)) + e(8, 34, 6, 3.5, shade(c, -.15))),
+  neige: () => galet('#dbe8f4', p('M-54 16Q-54 0 -34 1Q0 -3 32 1Q18 12 -8 9Q-34 6 -54 16z', W)),
+  caisse: c => b(-55, 0, 110, 52, 3, c) + l('M-54 18H54M-54 35H54', shade(c, -.22), 3) + b(-55, 0, 13, 52, 2, shade(c, -.14)) + b(42, 0, 13, 52, 2, shade(c, -.14)),
+  carton: c => b(-54, 0, 108, 52, 3, c) + b(-58, -1, 116, 11, 2, shade(c, -.14)) + b(-10, -1, 20, 53, 0, shade(c, .4)),
+  cratere: c => galet(c, e(-26, 18, 10, 6, shade(c, -.2)) + e(6, 34, 13, 7, shade(c, -.2)) + e(12, 12, 6, 3.5, shade(c, -.2))),
+  algues: c => CACHETTE.haie(c) + [-46, -22, 4, 30].map(x => l(`M${x} 48Q${x - 9} 36 ${x + 3} 24T${x + 2} 6`, shade(c, .25), 5)).join('')
+};
+const SORTE = { herbe: ['haie'], pave2: ['haie'], feuilles: ['feuilles', '#d98a3a'], sable: ['rocher'], neige: ['neige'], pave: ['caisse', '#c98a57'], route: ['carton', '#d9a066'], planche: ['carton', '#d9a066'], carreau: ['carton', '#7fc4d6'], tapis: ['carton', '#8a7fd0'], confetti: ['caisse', '#ff8fae'], mer: ['algues', '#2fa57a'], espace: ['cratere'] };
+const devant = (o, P) => { const [n, c] = SORTE[P.s], y = MOITIE[o.k]; return `<g class="c" transform="translate(50 ${y}) scale(1 ${((98 - y) / 52).toFixed(3)})">${CACHETTE[n](c || shade(P.c[2], n === 'haie' ? -.28 : -.2))}</g>`; };
 
 /* ---------- La place de chaque objet, selon la forme de l'écran ---------- */
 function rangees(l0, x, y, w, h, taille, r, out) {                                   // remplit un rectangle en lignes décalées
@@ -579,7 +662,7 @@ function rangees(l0, x, y, w, h, taille, r, out) {                              
   }
 }
 function image(num, tour0, w, h, C, mini) {
-  const P = PAGES[num], N = NIVEAUX[num / 10 | 0], r = hasard(num * 31 + tour0 * 101 + 9), T = mini ? .95 : N.taille;
+  const P = PAGES[num], N = NIVEAUX[niv(num)], r = hasard(num * 31 + tour0 * 101 + 9), T = mini ? .95 : N.taille;
   const hz = P.f === 'partout' ? 0 : Math.round(h * (P.f === 'dedans' ? .36 : .31)), out = [], planches = [], bord = Math.max(3, Math.min(w, h) * .012);
   let l0 = melange(C.tout, r); const haut = l0.filter(o => o.ciel); l0 = l0.filter(o => !o.ciel);
   if (haut.length) rangees(haut, w * .04, bord, w * .92, hz * .62, .95, r, out);
@@ -588,19 +671,15 @@ function image(num, tour0, w, h, C, mini) {
     const X = w * P.e[0], L0 = w * (P.e[1] - P.e[0]), s = Math.sqrt(w * (h - hz) * 1.2 / l0.length), R = Math.max(1, Math.min(3, Math.round(hz * .86 / Math.max(s, 46)))), H = hz * .88 / R;
     const m = Math.max(1, Math.floor(L0 / Math.min(H * .86, Math.max(s, 38) * .96)));
     for (let j = 0; j < R; j++) {
-      const y = H * (j + 1), li = l0.splice(0, m), a = L0 / m, z = Math.min(a, H * .84) * .97; planches.push([X, y, L0]);
+      const y = H * (j + 1), li = l0.filter(o => !o.demi).slice(0, m), a = L0 / m, z = Math.min(a, H * .84) * .97; planches.push([X, y, L0]); l0 = l0.filter(o => !li.includes(o));
       li.forEach((o, q) => out.push({ ...o, s: z, x: X + a * (q + .5), y: y - z * .455, a: 0, pose: 1 }));
     }
   }
   const y0 = P.f === 'partout' ? 0 : hz + (h - hz) * .01;
   rangees(l0, bord, y0 + bord, w - 2 * bord, h - y0 - 2 * bord, T, r, out);
   out.sort((a, c) => a.y + a.s / 2 - c.y - c.s / 2);
-  const cache = mini ? [] : melange(out.filter(o => !o.ciel && !o.pose), r).slice(0, [0, 4, 9][num / 10 | 0]).map((o, i) => {   // cachettes : elles couvrent le bas d'un objet
-    const [n, c] = CACHE[P.s], k = o.s / 100 * (n === 'algue' ? .62 : .72);
-    return { apres: o.id, svg: at((o.x + (i % 2 ? .3 : -.3) * o.s).toFixed(1), (o.y + o.s * .56).toFixed(1), k.toFixed(3), DECOR[n](c || shade(P.c[2], -.24))) };
-  });
   const F = fond(P, w, h, hz || h, hasard(num + 3), planches), ombre = P.f !== 'partout';
-  return { out, svg: F + out.map(o => `<g class="o" data-id="${o.id}" transform="translate(${(o.x - o.s / 2).toFixed(1)} ${(o.y - o.s / 2).toFixed(1)}) scale(${(o.s / 100).toFixed(3)})">${ombre && !o.ciel && !o.pose ? '<ellipse cx="50" cy="91" rx="38" ry="8" fill="#2b1b3d" opacity=".16"/>' : ''}<g class="i"><g${o.a ? ` transform="rotate(${o.a.toFixed(0)} 50 50)"` : ''}>${dessin(o.k, o.c)}</g></g></g>` + cache.filter(x => x.apres === o.id).map(x => x.svg).join('')).join('') };
+  return { out, svg: F + out.map(o => `<g class="o" data-id="${o.id}" transform="translate(${(o.x - o.s / 2).toFixed(1)} ${(o.y - o.s / 2).toFixed(1)}) scale(${(o.s / 100).toFixed(3)})">${ombre && !o.ciel && !o.pose ? '<ellipse cx="50" cy="91" rx="38" ry="8" fill="#2b1b3d" opacity=".16"/>' : ''}<g class="i"><g${o.a && !o.demi ? ` transform="rotate(${o.a.toFixed(0)} 50 50)"` : ''}>${dessin(o.k, o.c)}</g></g>${o.demi ? devant(o, P) : ''}</g>`).join('') };
 }
 
 /* ---------- Ce qui est gardé dans l'appareil ---------- */
@@ -630,7 +709,7 @@ function dire(t) {
     u.lang = 'fr-FR'; if (v) u.voice = v; u.rate = .95; speechSynthesis.speak(u);
   } catch (x) {}
 }
-const nom = o => { const [n, g] = OBJ[o.k], c = o.c && G.num > 9 && COUL[o.c]; return n + (c ? ' ' + (g === 'm' ? c[1] : g === 'f' ? c[2] : c[2] + 's') : ''); };
+const nom = o => { const [n, g] = OBJ[o.k], c = o.c && niv(G.num) && COUL[o.c]; return n + (c ? ' ' + (g === 'm' ? c[1] : g === 'f' ? c[2] : c[2] + 's') : ''); };
 const Maj = t => t[0].toUpperCase() + t.slice(1);
 
 /* ---------- Accueil ---------- */
@@ -639,16 +718,21 @@ const STAR = 'M12 1.500l3.200 6.700 7.300 1-5.300 5.100 1.300 7.300L12 18.100l-6
 const troisEtoiles = n => [1, 2, 3].map(i => `<svg viewBox="0 0 24 24"${i <= n ? ' class="y"' : ''}><path d="${STAR}"/></svg>`).join('');
 const vignette = (svg, w, h, extra = '') => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"${extra}>${svg}</svg>`;
 const petit = o => vignette(dessin(o.k, o.c), 100, 100);
-let taille0 = '';
+let taille0 = '', derniere = -1;
 function accueil(force) {
   $('levels').innerHTML = NIVEAUX.map((n, i) => `<button type="button" id="n${i}" class="lvl" data-n="${i}" aria-pressed="${i === niveau}"><i>${ligne(i + 1, () => vignette(LOUPE, 100, 100))}</i>${n.nom}</button>`).join('');
-  const el = $('pages'), couche = getComputedStyle(el).gridTemplateColumns.split(' ').length, w = Math.round(el.clientWidth / couche - 14), h = Math.round(el.clientHeight / (10 / couche) - 14);
-  const cle = [w, h, niveau].join(); if (w < 20 || h < 20 || (!force && cle === taille0)) return; taille0 = cle;
-  el.innerHTML = PAGES.slice(niveau * 10, niveau * 10 + 10).map((P, i) => {
-    const num = niveau * 10 + i, H = h - 18, c = contenu(num, 0, false, 9);
-    return `<button type="button" class="page" id="p${num + 1}" data-p="${num}" aria-label="Page ${num + 1}, ${P.t}">${vignette(image(num, 0, w, H, c, true).svg, w, h)}<b>${num + 1}</b>${etoiles[num] ? `<em>${troisEtoiles(etoiles[num])}</em>` : ''}<span>${P.t}</span></button>`;
+  const el = $('pages'), couche = innerWidth > innerHeight ? 5 : 2, liste = ORDRE[niveau], plus = liste.length > 10;
+  el.style.setProperty('--col', couche); el.classList.toggle('long', plus);
+  const g = parseFloat(getComputedStyle(el).columnGap) || 10, W0 = el.clientWidth, R = 10 / couche, H0 = Math.floor((el.clientHeight - 8 - g * (R - 1)) / (R + (plus ? .28 : 0)));  // plus : le haut de la rangée suivante dépasse, pour montrer qu'on peut descendre
+  const w = Math.round((W0 - 8 - g * (couche - 1)) / couche - 8), h = H0 - 8, cle = [w, h, niveau].join(); if (w < 20 || h < 20 || (!force && cle === taille0)) return; taille0 = cle;
+  el.style.setProperty('--haut', H0 + 'px');
+  el.innerHTML = liste.map((num, i) => {
+    const P = PAGES[num], n = LIVRE.indexOf(num) + 1, c = contenu(num, 0, false, 9);
+    return `<button type="button" class="page" id="p${n}" data-p="${num}" aria-label="Page ${n}, ${P.t}">${vignette(image(num, 0, w, h - 18, c, true).svg, w, h)}<b>${n}</b>${etoiles[num] ? `<em>${troisEtoiles(etoiles[num])}</em>` : ''}<span>${P.t}</span></button>`;
   }).join('');
+  const d = el.querySelector(`[data-p="${derniere}"]`); el.scrollTop = d ? d.offsetTop - (el.clientHeight - d.offsetHeight) / 2 : 0; fleche();
 }
+function fleche() { const el = $('pages'); $('bas').hidden = el.scrollTop + el.clientHeight > el.scrollHeight - 30; }
 function home() {
   clearTimeout(veille); clearTimeout(fin); clearTimeout(introT); G = null; window.speechSynthesis?.cancel();
   $('game').hidden = $('end').hidden = $('intro').hidden = true; $('home').hidden = false; accueil(true);
@@ -663,7 +747,8 @@ function dessine() {                                                            
 }
 const place = id => I.out.find(o => o.id === id), groupe = id => $('scene').querySelector(`.o[data-id="${id}"]`);
 function rond(id) {
-  const o = place(id), c = `cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${(o.s * .53).toFixed(1)}"`;
+  const o = place(id), q = groupe(id), c = `cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${(o.s * .53).toFixed(1)}"`;
+  q.querySelector('.c')?.remove(); $('scene').append(q);                            // il sort de sa cachette
   $('scene').insertAdjacentHTML('beforeend', `<circle class="rond bord" ${c}/><circle class="rond" ${c}/>`);
 }
 function plateau() {
@@ -674,12 +759,12 @@ function plateau() {
   }).join('');
 }
 function ouvre() {
-  $('home').hidden = $('end').hidden = true; $('game').hidden = false; $('titre').textContent = `${G.num + 1}. ${PAGES[G.num].t}`;
+  $('home').hidden = $('end').hidden = true; $('game').hidden = false; $('titre').textContent = `${LIVRE.indexOf(G.num) + 1}. ${PAGES[G.num].t}`;
   C = contenu(G.num, G.tour, G.grand); plateau(); dessine(); compte();
 }
 function start(num) {
-  clearTimeout(fin); niveau = num / 10 | 0; save('niveau', niveau);
-  G = { num, tour: +tours[num] || 0, grand: innerWidth * innerHeight > 6e5, vus: [], aides: 0 }; ouvre();
+  clearTimeout(fin); niveau = niv(num); derniere = num; save('niveau', niveau);
+  G = { v: 2, num, tour: +tours[num] || 0, grand: innerWidth * innerHeight > 6e5, vus: [], aides: 0 }; ouvre();
   $('intro').innerHTML = `<div style="--n:${C.but.length > 4 ? (innerWidth > innerHeight ? C.but.length / 2 : C.but.length > 6 ? 3 : 2) : 2}"><svg class="loupe" viewBox="0 0 100 100">${LOUPE}</svg><p>${C.but.map(petit).join('')}</p></div>`;
   $('intro').hidden = false; clearTimeout(introT); introT = setTimeout(() => $('intro').hidden = true, 3200);
   notes([[440, 0, .1], [660, .1, .2]]);
@@ -701,7 +786,7 @@ function touche(x, y) {
   }
   if (!o || G.vus.includes(o.id)) return;
   if (o.but < 0) { rejoue(groupe(o.id), 'non'); notes([[300, 0, .15], [240, .12, .2]], 'sine'); mot(nom(o), o); dire(nom(o)); return; }
-  G.vus.push(o.id); compte(); rejoue(groupe(o.id), 'oui'); $('scene').querySelectorAll('.halo').forEach(x => x.remove()); rond(o.id); mot(nom(o), o, true);
+  G.vus.push(o.id); compte(); $('scene').querySelectorAll('.halo').forEach(x => x.remove()); rond(o.id); rejoue(groupe(o.id), 'oui'); mot(nom(o), o, true);
   notes([[660, 0, .2], [880, .12, .35]]); dire(nom(o) + ' !'); vole(o);
   if (!reste()) { clearTimeout(veille); fin = setTimeout(gagne, 1500); }
 }
@@ -734,15 +819,17 @@ function icon() {
   $('snd').setAttribute('aria-pressed', sound);
 }
 
-$('levels').onclick = ev => { const c = ev.target.closest('.lvl'); if (!c) return; niveau = +c.dataset.n; save('niveau', niveau); accueil(true); notes([[520, 0, .12]]); dire(NIVEAUX[niveau].nom); };
+$('levels').onclick = ev => { const c = ev.target.closest('.lvl'); if (!c) return; niveau = +c.dataset.n; derniere = -1; save('niveau', niveau); accueil(true); notes([[520, 0, .12]]); dire(NIVEAUX[niveau].nom); };
 $('pages').onclick = ev => { const c = ev.target.closest('.page'); if (c) start(+c.dataset.p); };
+$('pages').onscroll = fleche;
+$('bas').onclick = () => $('pages').scrollBy({ top: $('pages').clientHeight * .85, behavior: 'smooth' });
 $('tray').onclick = ev => { const c = ev.target.closest('.but'); if (c) dire(nom(C.but[c.dataset.b])); };
 $('wrap').onpointerdown = ev => { const a = $('scene').getBoundingClientRect(); touche(ev.clientX - a.left, ev.clientY - a.top); };
 $('intro').onclick = () => { clearTimeout(introT); $('intro').hidden = true; };
 $('help').onclick = aide;
 $('back').onclick = $('other').onclick = home;
 $('again').onclick = () => start(G.num);
-$('next').onclick = () => start((G.num + 1) % PAGES.length);
+$('next').onclick = () => start(LIVRE[(LIVRE.indexOf(G.num) + 1) % LIVRE.length]);
 $('snd').onclick = () => { sound = !sound; save('son', sound); icon(); if (!sound) window.speechSynthesis?.cancel(); notes([[660, 0, .15]]); };
 const ro = new ResizeObserver(() => { if (!$('home').hidden) accueil(); else if (I && (I.w !== $('wrap').clientWidth || I.h !== $('wrap').clientHeight)) dessine(); });
 ro.observe($('pages')); ro.observe($('wrap'));
@@ -750,7 +837,7 @@ ro.observe($('pages')); ro.observe($('wrap'));
 /* ---------- Démarrage (une partie en cours survit à une mise à jour de la page) ---------- */
 const hot = window.claude?.hot;
 hot?.snapshot(() => ({ G }));
-const boot = d => { icon(); if (d?.G && PAGES[d.G.num]) { G = d.G; ouvre(); if (!reste()) gagne(); } else accueil(true); };
+const boot = d => { icon(); if (d?.G?.v === 2 && PAGES[d.G.num]) { G = d.G; ouvre(); if (!reste()) gagne(); } else accueil(true); };
 hot?.ready ? hot.ready(boot) : boot();
 }
 </script>
