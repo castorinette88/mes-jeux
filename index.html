@@ -31,6 +31,7 @@ img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:19p
 span{padding:8px 4px 4px;font-size:clamp(18px,2.4vh,30px)}
 #etat{font-size:clamp(17px,2.2vmin,26px);text-align:center;max-width:34em;min-height:1.25em}
 @media(orientation:landscape){nav{grid-template-columns:repeat(3,1fr);max-width:min(1240px,116vh)}}
+@media(orientation:landscape) and (max-height:500px){main{gap:8px}nav{max-width:104vh;gap:10px}h1{font-size:36px}span{padding:4px 2px 0;font-size:16px}#etat{font-size:15px}}
 </style>
 </head>
 <body>
@@ -40,6 +41,7 @@ span{padding:8px 4px 4px;font-size:clamp(18px,2.4vh,30px)}
     <a href="fusee/"><img src="img/fusee.jpg" alt=""><span>Cheval fusée</span></a>
     <a href="memory/"><img src="img/memory.jpg" alt=""><span>Memory</span></a>
     <a href="labyrinthe/"><img src="img/labyrinthe.jpg" alt=""><span>Labyrinthe</span></a>
+    <a href="ballons/"><img src="img/ballons.jpg" alt=""><span>Ballons</span></a>
   </nav>
   <p id="etat" role="status"></p>
 </main>
