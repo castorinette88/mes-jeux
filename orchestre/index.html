@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 [hidden]{display:none!important}
 svg{display:block}
-h1,h2{font-weight:400;font-size:clamp(32px,min(10vw,12vh),64px);line-height:1;color:#fff;-webkit-text-stroke:.18em var(--ink);paint-order:stroke fill;text-align:center;text-wrap:balance}
+h1,h2{font-weight:400;font-size:clamp(32px,min(10vw,12vh),64px);line-height:1;color:#fff;-webkit-text-stroke:.18em var(--ink);paint-order:stroke fill;text-align:center;text-wrap:balance;word-spacing:.1em}
 
 /* Le théâtre */
 #decor,#decor svg{position:fixed;inset:0;width:100%;height:100%}
@@ -40,10 +40,39 @@ main{position:relative;height:100%;padding:max(14px,env(safe-area-inset-top)) ma
 #levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:560px;justify-self:center}
 .lev{background:#fff;border-radius:calc(var(--s)*1.1);box-shadow:0 6px 0 #0b1c38aa;padding:calc(var(--s)*.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*.4);min-height:calc(var(--s)*6.4)}
 .lev:active{transform:translateY(4px);box-shadow:0 2px 0 #0b1c38aa}
-.lev .hs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
-.lev .hs svg{width:calc(var(--s)*1.75);height:calc(var(--s)*1.75);border-radius:50%;background:var(--n);padding:2px}
+.lev{position:relative}
+.lev .hand{display:block;top:auto;bottom:-6%;right:-3%;width:calc(var(--s)*2.4);animation:tap .8s infinite}
+.lev .cup{position:absolute;right:-6px;bottom:-2px;width:calc(var(--s)*2.6)}
+#reset{background:var(--sun);color:var(--ink);box-shadow:0 6px 0 #a87a00}
+#reset:active{box-shadow:0 2px 0 #a87a00}
+.hs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.hs svg{width:calc(var(--s)*1.75);height:calc(var(--s)*1.75);border-radius:50%;background:var(--n);padding:2px}
+/* Avancement : 12 / 30 */
+.bar{position:relative;display:block;width:100%;height:1.35em;border-radius:1em;background:#ddd0ba;overflow:hidden;font-size:calc(var(--s)*.85);line-height:1.35;text-align:center;color:var(--ink)}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#ffb81f;transition:width .6s}
+.bar b{position:relative;font-weight:400}
 #free{background:var(--sun)}
 #free .ico{width:calc(var(--s)*3.4)}
+
+/* Carte des 30 niveaux d'un mode */
+#map{height:100%;display:flex;flex-direction:column;gap:14px}
+#mbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+#mtitle{justify-self:center;width:100%;max-width:640px;background:#fffaf0;border-radius:calc(var(--s)*.8);box-shadow:0 4px 0 #0b1c38aa;padding:calc(var(--s)*.4) calc(var(--s)*.6);display:flex;flex-wrap:wrap;gap:4px calc(var(--s)*.6);justify-content:center;align-items:center}
+#mtitle .hs{gap:3px;flex-wrap:nowrap}
+#mtitle .hs svg{width:calc(var(--s)*1.3);height:calc(var(--s)*1.3)}
+#mwrap{flex:1}
+#grid{position:absolute;inset:0;display:grid;place-content:center;gap:var(--g);grid-template-columns:repeat(var(--k),var(--c))}
+.lv{position:relative;width:var(--c);height:var(--c);border-radius:50%;background:#fff;border:calc(var(--c)*.06) solid var(--sun);box-shadow:0 calc(var(--c)*.07) 0 #0b1c38aa;display:grid;place-content:center;justify-items:center;font-size:calc(var(--c)*.36);line-height:1}
+.lv:active{transform:translateY(3px)}
+.lv:disabled{background:#16315f;border-color:#3d5f94;color:#b9cbe6;box-shadow:none;cursor:default;transform:none}
+.lv.now{background:var(--red);border-color:#fff;color:#fff;font-size:calc(var(--c)*.46);z-index:1;animation:call .9s infinite}
+.lv.now .hand{display:block;top:56%;right:-22%;width:56%}
+.lv .st{display:flex}
+.lv .st svg{width:calc(var(--c)*.2);fill:#ddd0ba}
+.lv .st .y{fill:#f5a800}
+.lv .mus{position:absolute;right:-6%;top:-6%;width:34%;height:34%;border-radius:50%;background:#7c4fd0;display:grid;place-items:center}
+.lv .mus svg{width:70%;fill:#fff}
+.lv:disabled .mus{background:#3d5f94}
 
 /* Orchestre */
 .hold{position:relative;min-height:0;width:100%}
@@ -72,7 +101,7 @@ main{position:relative;height:100%;padding:max(14px,env(safe-area-inset-top)) ma
 
 /* Partie */
 #game{height:100%;display:flex;flex-direction:column;gap:12px}
-#bar{display:grid;grid-template:"b . e s" auto "p p p p" auto/auto 1fr auto auto;gap:10px;align-items:center;position:relative;z-index:2}
+#bar{display:grid;grid-template:"b n e s" auto "p p p p" auto/auto 1fr auto auto;gap:10px;align-items:center;position:relative;z-index:2}
 #back{grid-area:b}#ear{grid-area:e}#snd{grid-area:s}
 .round{color:var(--ink);width:calc(var(--s)*2.7);height:calc(var(--s)*2.7);min-width:44px;min-height:44px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #0b1c38aa;display:grid;place-items:center;flex:none}
 .round svg{width:56%;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
@@ -82,6 +111,7 @@ main{position:relative;height:100%;padding:max(14px,env(safe-area-inset-top)) ma
 #ear{background:var(--sun)}
 #ear.call{animation:call .7s infinite}
 @keyframes call{50%{transform:scale(1.16)}}
+#lvl{grid-area:n;justify-self:center;width:calc(var(--s)*6);background:#fffaf0;border-radius:calc(var(--s)*.7);box-shadow:0 4px 0 #0b1c38aa;padding:calc(var(--s)*.25) calc(var(--s)*.4);text-align:center;line-height:1.15}
 #sheet{grid-area:p;justify-self:center;width:100%;max-width:640px;background:#fffaf0;border-radius:calc(var(--s)*.8);box-shadow:0 4px 0 #0b1c38aa;padding:calc(var(--s)*.35) calc(var(--s)*.6);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px calc(var(--s)*.6);align-items:center}
 #phase{display:grid;justify-items:center;width:calc(var(--s)*4.2);line-height:1.1}
 #phase svg{width:calc(var(--s)*1.9);height:calc(var(--s)*1.9)}
@@ -96,7 +126,8 @@ main{position:relative;height:100%;padding:max(14px,env(safe-area-inset-top)) ma
 #lamps .y{fill:#f5a800}
 #wrap{flex:1}
 #pop{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none;z-index:3;opacity:0}
-#pop.go{animation:pop 1s}
+#pop.go{animation:pop var(--d,1s)}
+#pop .who{width:min(46vw,40vh);height:auto}
 #pop svg{width:min(34vw,34vh);overflow:visible;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 0 #fff)}
 @keyframes pop{0%{opacity:0;transform:scale(.5)}25%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
 
@@ -105,17 +136,48 @@ main{position:relative;height:100%;padding:max(14px,env(safe-area-inset-top)) ma
 #stars{display:flex}
 #stars svg{width:min(20vw,19vh,96px);margin:0 4px;fill:#ffffff33}
 #stars .y{fill:var(--sun)}
-#song{font-size:calc(var(--s)*1.2)}
-#btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
-.big{min-height:44px;justify-content:center;background:var(--red);color:#fff;font-size:calc(var(--s)*1.4);padding:.4em 1.2em;border-radius:3em;box-shadow:0 6px 0 #8f1526;display:flex;align-items:center;gap:.4em}
+#stars .cup{width:min(34vw,30vh,190px)}
+#song{font-size:calc(var(--s)*1.2);display:grid;gap:.5em;justify-items:center}
+#song:empty{display:none}
+#prog{flex:none;width:min(100%,calc(var(--s)*15));font-size:var(--s)}
+.btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
+.big{min-height:44px;justify-content:center;background:var(--red);color:#fff;font-size:calc(var(--s)*1.4);padding:.4em 1.2em;border-radius:3em;box-shadow:0 6px 0 #8f1526;display:flex;align-items:center;gap:.4em;text-wrap:balance}
 .big svg{width:1.1em;fill:currentColor}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #8f1526}
-@media(orientation:portrait) and (max-width:600px){#btns{max-width:320px}#next{flex:1 0 100%}}
+.big.alt{background:#fff;color:var(--ink);font-size:var(--s);box-shadow:0 6px 0 #0b1c38aa}
+.big.alt svg{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Recommencer ? */
+#ask{position:fixed;inset:0;background:#14254acc;display:grid;place-items:center;padding:16px;z-index:6}
+#ask>div{background:#fffaf0;border-radius:calc(var(--s)*1.1);padding:calc(var(--s)*1.2);display:grid;gap:calc(var(--s)*.7);justify-items:center;text-align:center;max-width:calc(var(--s)*24)}
+#ask>div>svg{width:calc(var(--s)*4);fill:none;stroke:var(--red);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+#askt{font-size:calc(var(--s)*1.4)}
+
+/* Fin du jeu : le rideau se ferme */
+#fin{position:fixed;inset:0;overflow:hidden;z-index:5;color:#fff;text-align:center}
+#fin .cur{position:absolute;top:0;bottom:0;left:0;width:50.5%;background:repeating-linear-gradient(90deg,#b51c29 0 14px,#d32936 14px 30px,#e8323c 30px 52px,#c3202d 52px 66px);animation:ferme 1.4s ease-in-out both}
+#fin .cur.r{left:auto;right:0;--x:101%}
+@keyframes ferme{from{transform:translateX(var(--x,-101%))}}
+#fin .val{position:absolute;left:0;top:0;width:100%;height:clamp(26px,7vh,70px)}
+#finin{position:absolute;inset:0;padding:max(7vh,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,2.4vh);animation:venir .7s 1.3s both}
+@keyframes venir{from{opacity:0;transform:scale(.8)}}
+#finin>.cup{width:min(34vw,24vh,220px)}
+#finin p{font-size:calc(var(--s)*1.2);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}
+#tot{display:flex;align-items:center;gap:.3em}
+#tot svg{width:1.3em;fill:var(--sun)}
+#salut{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#salut svg{width:100%;animation:bob 1.6s calc(var(--i)*-.2s) infinite}
+.conf{position:absolute;top:-4%;width:10px;height:16px;border-radius:2px;animation:tombe 4s linear infinite}
+@keyframes tombe{to{transform:translateY(112vh) rotate(720deg)}}
+@media(orientation:portrait) and (max-width:600px){.btns{max-width:320px}#next,#reset,#yes,#no{flex:1 0 100%}}
+@media(orientation:portrait) and (min-height:700px){#salut{grid-template-columns:repeat(4,minmax(0,1fr));max-width:min(100%,56vh)}}
+@media(orientation:portrait){#home h1{max-width:8em;margin-inline:auto}}
+@media(orientation:landscape) and (max-height:500px){.lev .cup{width:calc(var(--s)*2.1)}.lev{padding:calc(var(--s)*.4) calc(var(--s)*.6);gap:calc(var(--s)*.25);min-height:calc(var(--s)*6)}.lev .hs svg{width:calc(var(--s)*1.45);height:calc(var(--s)*1.45)}#free .ico{width:calc(var(--s)*2.6)}#salut{max-width:560px}#finin{gap:1.6vh}#finin>.cup{width:19vh}}
 @media(orientation:landscape){
   #home{grid-template:auto minmax(0,1fr)/minmax(0,1.1fr) minmax(0,1fr);gap:8px 28px;padding-top:5vh}
   #home h1{grid-area:1/1/2/3;font-size:clamp(30px,min(5.6vw,12vh),64px)}
   #levels{align-self:center}
-  #bar{grid-template:"b p e s" auto/auto 1fr auto auto}
+  #bar{grid-template:"b p n e s" auto/auto 1fr auto auto auto}
 }
 /* Grande tablette (iPad Pro 12,9 pouces), dans les deux sens */
 @media(min-width:900px) and (min-height:850px){
@@ -129,7 +191,8 @@ main{position:relative;height:100%;padding:max(14px,env(safe-area-inset-top)) ma
   #stars svg{width:150px}
   #end{gap:28px}
 }
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.fly{display:none}#pop.go{animation-duration:1s!important}}
+@media(min-width:1200px) and (min-height:850px){#salut{max-width:1140px}#finin>.cup{width:260px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.fly,.conf{display:none}#pop.go{animation-duration:var(--d,1s)!important}}
 </style>
 <style>
 #menu{position:absolute;color:inherit;left:var(--pl,max(14px,env(safe-area-inset-left)));top:var(--pt,max(14px,env(safe-area-inset-top)));z-index:2}
@@ -157,10 +220,19 @@ main{position:relative;height:100%;padding:max(14px,env(safe-area-inset-top)) ma
     <div id="show" class="hold"><div id="pre" class="band" aria-hidden="true"></div></div>
     <div id="levels"></div>
   </section>
+  <section id="map" hidden>
+    <div id="mbar">
+      <button id="mhome" class="round" type="button" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6.500 10v9h11v-9"/></svg></button>
+      <div id="mtitle"></div>
+      <button id="mreset" class="round" type="button" aria-label="Recommencer depuis le début"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.200-5.100M19 3v5h-5"/></svg></button>
+    </div>
+    <div id="mwrap" class="hold"><div id="grid"></div></div>
+  </section>
   <section id="game" hidden>
     <div id="bar">
       <button id="back" class="round" type="button" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6.500 10v9h11v-9"/></svg></button>
       <div id="sheet"><div id="phase" role="status"></div><div id="slots" aria-hidden="true"></div><div id="lamps" aria-hidden="true"></div></div>
+      <div id="lvl"></div>
       <button id="ear" class="round" type="button" aria-label="Réécouter"></button>
       <button id="snd" class="round" type="button" aria-label="Son"></button>
     </div>
@@ -171,12 +243,40 @@ main{position:relative;height:100%;padding:max(14px,env(safe-area-inset-top)) ma
 <div id="pop" aria-hidden="true"></div>
 <div id="end" role="dialog" aria-labelledby="bravo" hidden>
   <div id="stars" aria-hidden="true"></div>
-  <h2 id="bravo">Bravo !</h2>
-  <p id="song"></p>
-  <div id="btns">
-    <button id="next" class="big" type="button"><svg viewBox="0 0 24 24"><path d="M6 3.500v17l14-8.500z"/></svg>Autre chanson</button>
-    <button id="again" class="round" type="button" aria-label="Rejouer la même chanson"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.200-5.100M19 3v5h-5"/></svg></button>
-    <button id="other" class="round" type="button" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6.500 10v9h11v-9"/></svg></button>
+  <h2 id="bravo"></h2>
+  <div id="song"></div>
+  <span id="prog" class="bar"></span>
+  <div class="btns">
+    <button id="next" class="big" type="button"><svg viewBox="0 0 24 24"><path d="M6 3.500v17l14-8.500z"/></svg><span></span></button>
+    <button id="again" class="round" type="button" aria-label="Rejouer ce niveau"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.200-5.100M19 3v5h-5"/></svg></button>
+    <button id="other" class="round" type="button" aria-label="Voir les niveaux"><svg viewBox="0 0 24 24"><path d="M5 7h.01M12 7h.01M19 7h.01M5 16h.01M12 16h.01M19 16h.01" stroke-width="5.500"/></svg></button>
+  </div>
+</div>
+<div id="fin" role="dialog" aria-labelledby="fint" hidden>
+  <div class="cur"></div><div class="cur r"></div>
+  <svg class="val" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="100%" fill="url(#fest)"/></svg>
+  <div id="conf" aria-hidden="true"></div>
+  <div id="finin">
+    <div class="cup" aria-hidden="true"></div>
+    <h2 id="fint">Le jeu est fini !</h2>
+    <p>Bravo, chef d’orchestre !</p>
+    <p id="tot"></p>
+    <div id="salut" aria-hidden="true"></div>
+    <div class="btns">
+      <button id="reset" class="big" type="button">Recommencer depuis le début</button>
+      <button id="fhome" class="round" type="button" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6.500 10v9h11v-9"/></svg></button>
+    </div>
+  </div>
+</div>
+<div id="ask" role="alertdialog" aria-labelledby="askt" aria-describedby="askp" hidden>
+  <div>
+    <svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.200-5.100M19 3v5h-5"/></svg>
+    <p id="askt">Recommencer depuis le début ?</p>
+    <p id="askp"></p>
+    <div class="btns">
+      <button id="no" class="big" type="button">Non, je garde tout</button>
+      <button id="yes" class="big alt" type="button">Oui, recommencer</button>
+    </div>
   </div>
 </div>
 <script>
@@ -216,14 +316,14 @@ const TOOL = {
   accordeon: p('M32 102H68V130H32z', W) + l('M38 102V130M44 102V130M50 102V130M56 102V130M62 102V130', '#e8323c', 2.500) + two(p('M16 99H33V133H16z', '#e8323c') + e(24, 107, 2.500, 2.500, W) + e(24, 116, 2.500, 2.500, W) + e(24, 125, 2.500, 2.500, W)),
   triangle: l('M50 98L30 130H66', '#eef3fa', 5) + l('M50 98L68 126', '#eef3fa', 5) + l('M50 88V97', K, 2) + l('M58 118L82 104', G1, 4)
 };
-/* ---------- Les 8 musiciens, du grave à l'aigu : [nom, note, fréquence, couleur, instrument, couleur des pattes] ---------- */
+/* ---------- Les 8 musiciens, du grave à l'aigu : [tête, nom, note, fréquence, couleur, instrument, couleur des pattes] ---------- */
 const CAST = [
-  ['éléphant', 'do', 261.63, '#ef4a4f', 'tambour', '#9db0c8'], ['lion', 'ré', 293.66, '#ff8f33', 'trompette', '#f9bd4a'],
-  ['vache', 'mi', 329.63, '#ffd23e', 'cloche', '#f7a9b6'], ['chien', 'fa', 349.23, '#58b94f', 'guitare', '#f7e3c4'],
-  ['cochon', 'sol', 392, '#2cc4ba', 'maracas', '#ffa9c0'], ['chat', 'la', 440, '#4d92f0', 'clavier', '#8a93a8'],
-  ['grenouille', 'si', 493.88, '#a372e8', 'accordeon', '#5cc455'], ['poussin', 'do', 523.25, '#ff86bb', 'triangle', '#ffdc3d']
-].map(([name, note, f, col, tool, paw]) => ({ name, note, f, col, head: HEAD[name],
-  art: p('M12 142V104Q12 72 42 70H58Q88 72 88 104V142z', col) + p('M12 142V104Q12 72 42 70H58Q88 72 88 104V142z', '#2b1b3d14') + p('M34 74H66L50 112z', W) + `<g transform="translate(6 -1) scale(.88)">${HEAD[name]}</g>` +
+  ['éléphant', 'L’éléphant', 'do', 261.63, '#ef4a4f', 'tambour', '#9db0c8'], ['lion', 'Le lion', 'ré', 293.66, '#ff8f33', 'trompette', '#f9bd4a'],
+  ['vache', 'La vache', 'mi', 329.63, '#ffd23e', 'cloche', '#f7a9b6'], ['chien', 'Le chien', 'fa', 349.23, '#58b94f', 'guitare', '#f7e3c4'],
+  ['cochon', 'Le cochon', 'sol', 392, '#2cc4ba', 'maracas', '#ffa9c0'], ['chat', 'Le chat', 'la', 440, '#4d92f0', 'clavier', '#8a93a8'],
+  ['grenouille', 'La grenouille', 'si', 493.88, '#a372e8', 'accordeon', '#5cc455'], ['poussin', 'Le poussin', 'do', 523.25, '#ff86bb', 'triangle', '#ffdc3d']
+].map(([id, name, note, f, col, tool, paw]) => ({ name, note, f, col, head: HEAD[id],
+  art: p('M12 142V104Q12 72 42 70H58Q88 72 88 104V142z', col) + p('M12 142V104Q12 72 42 70H58Q88 72 88 104V142z', '#2b1b3d14') + p('M34 74H66L50 112z', W) + `<g transform="translate(6 -1) scale(.88)">${HEAD[id]}</g>` +
     p('M50 90L37 83V98zM50 90L63 83V98z', K) + e(50, 90.5, 3.500, 3.500, '#e8323c') + TOOL[tool] + paws(tool === 'maracas' ? 27 : tool === 'trompette' ? 36 : 17, tool === 'maracas' ? 122 : 116, paw) }));
 const HAND = '<svg viewBox="0 0 48 48"><path d="M17 27V8a4.500 4.500 0 0 1 9 0v13l11 3q5 1 4 6l-2 8q-1 7-8 7H23q-4 0-6-3L7 31q-2-3 1-5t5 0z" fill="#fff" stroke="#2b1b3d" stroke-width="3" stroke-linejoin="round"/></svg>';
 const EAR = '<svg viewBox="0 0 48 48" fill="none" stroke="#2b1b3d" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20C15 10 21 4 29 4C38 4 44 11 44 19C44 27 38 30 35 35C33 41 30 45 24 45C18 45 15 41 16 36C17 31 15 27 15 20z" fill="#ffc79a"/><path d="M22 20C22 14 25 11 29 11C34 11 37 15 37 19C37 25 31 25 29 30M22 21Q28 21 26 28"/><path d="M9 15Q6 21 9 27M3 11Q-1 21 3 31"/></svg>';
@@ -235,28 +335,67 @@ const head = i => `<svg viewBox="0 0 100 100" style="--n:${CAST[i].col}" aria-hi
 const people = n => CAST.slice(0, n).map((a, i) => `<button type="button" class="ch" data-i="${i}" style="--n:${a.col};--i:${i}" aria-label="${a.name}, ${a.note}"><span class="halo"></span><svg class="art" viewBox="0 0 100 140" aria-hidden="true">${a.art}</svg><span class="pod">${a.note}</span><span class="hand">${HAND}</span></button>`).join('');
 
 /* ---------- Réglages faciles à modifier ----------
-   n : nombre d'animaux ; pas : durée d'un temps (ms) ; aide : 2 = la partition reste visible, 0 = de mémoire ;
-   hasard : longueur des mélodies surprises, une par étape.
-   Chansons : [titre, phrases à rejouer, ordre des phrases au concert final]. Notes 0 à 7 (do à do), « :2 » = deux temps. */
-const LEVELS = [
-  { age: 'dès 4 ans', n: 3, pas: 620, aide: 2, hasard: [2, 2, 3, 3], songs: [
+   Trois modes de 30 niveaux. n : nombre d'animaux, puis à partir du niveau 16 ; pas : durée d'un temps (ms), du niveau 1 au niveau 30 ;
+   aide : la partition reste toujours visible ; tailles : longueur des phrases à rejouer, une liste pour 5 niveaux.
+   chansons (niveaux 5, 10, 15, 20, 25 et 30) : [titre, phrases à rejouer, concert (numéros des phrases, ou notes jouées en plus)].
+   Notes 0 à 7 (do à do), « :2 » = deux temps. */
+const LAST = 30;
+const MODES = [
+  { age: 'dès 4 ans', n: [3, 4], pas: [640, 560], aide: true, cup: '#d9894a', tailles: [[2, 2], [2, 2, 3], [2, 3, 3], [2, 3, 3], [3, 3, 3], [3, 3, 4]], chansons: [
     ['Au clair de la lune', ['0 0 0', '1 2:2 1:2', '0 2 1', '1 0:4']],
-    ['Marie avait un petit agneau', ['2 1 0', '1 2 2 2:2', '1 1 2', '1 0:4']]] },
-  { age: 'dès 6 ans', n: 5, pas: 500, aide: 0, hasard: [3, 3, 4, 5], songs: [
-    ['Vive le vent', ['2 2 2:2', '2 2 2:2', '2 4 0:1.5 1:.5 2:4']],
+    ['Marie avait un petit agneau', ['2 1 0', '1 2 2 2:2', '1 1 2', '1 0:4']],
+    ['Les petits pains chauds', ['2 1 0:2', '0 0 1 1', '2 1 0:3'], [0, 0, 1, 2]],
+    ['Le rêve de Rousseau', ['2:2 2 1', '0:2 0:2', '1:2 1 3', '2 1 0:3']],
+    ['L’escalier', ['0 1 2 3:2', '3 2 1 0:2', '0 2 1 3:2', '2 1 0:3']],
+    ['Malbrough s’en va-t-en guerre', ['0 2:2 2 2', '1 2 3:3 2:2', '2 1:2 1 1', '0 1 2:3 0:3']]] },
+  { age: 'dès 6 ans', n: [5, 6], pas: [540, 460], cup: '#c9d3e3', tailles: [[2, 3, 3], [3, 3, 3], [3, 3, 4], [3, 3, 4], [3, 4, 4], [4, 4, 5]], chansons: [
     ['Frère Jacques', ['0 1 2 0', '2 3 4:2'], [0, 0, 1, 1]],
-    ['L’hymne à la joie', ['2 2 3 4', '4 3 2 1', '0 0 1 2', '2:1.5 1:.5 1:3']]] },
-  { age: 'dès 8 ans', n: 8, pas: 430, aide: 0, hasard: [4, 5, 6, 7], songs: [
-    ['Ah ! vous dirai-je, maman', ['0 0 4 4', '5 5 4:2', '3 3 2 2 1 1 0:2', '4 4 3 3 2 2 1:2'], [0, 1, 2, 3, 3, 0, 1, 2]],
-    ['Frère Jacques', ['0 1 2 0', '2 3 4:2 2 3 4:2', '4:.5 5:.5 4:.5 3:.5 2 0', '0 4 0:2'], [0, 0, 1, 2, 2, 3, 3]],
-    ['Joy to the World', ['7:2 6:1.5 5:.5 4:3', '3 2:2 1:2 0:3', '4 5:3 5 6:3 6 7:4']]] }
+    ['Vive le vent', ['2 2 2:2', '2 2 2:2', '2 4 0:1.5 1:.5 2:4']],
+    ['L’hymne à la joie', ['2 2 3 4', '4 3 2 1', '0 0 1 2', '2:1.5 1:.5 1:3']],
+    ['Dans la ferme de Mathurin', ['3 3 3 0', '1 1 0:2', '5 5 4 4 3:3'], [0, 1, 2, 0, 1, 2]],
+    ['Alouette', ['3:1.5 4:.5 5 5', '4:.5 3:.5 4:.5 5:.5', '3 0:2', '4:.5 3:.5 4:.5 5:.5 3:3'], [0, 1, 2, 0, 3]],
+    ['Ah ! vous dirai-je, maman', ['0 0 4 4', '5 5 4:2', '3 3 2 2', '1 1 0:2', '4 4 3 3', '2 2 1:2'], [0, 1, 2, 3, 4, 5, 4, 5, 0, 1, 2, 3]]] },
+  { age: 'dès 8 ans', n: [7, 8], pas: [480, 400], cup: '#ffc933', tailles: [[3, 4, 4], [4, 4, 5], [4, 5, 5], [4, 5, 5], [5, 5, 6], [5, 6, 7]], chansons: [
+    ['Le pont de Londres', ['4:1.5 5:.5 4 3', '2 3 4:2', '1 2 3:2', '1:2 4:2 2 0:3'], [0, 1, 2, 1, 0, 1, 3]],
+    ['Meunier, tu dors', ['0 3:2 5 3:2', '2:.5 3:.5 4 4:.5 4:.5 4', '3:.5 4:.5 5 3:2', '5:.5 4:.5 3:3'], [0, 1, 2, 0, 1, 3]],
+    ['Frère Jacques en entier', ['0 1 2 0', '2 3 4:2', '4:.5 5:.5 4:.5 3:.5 2 0', '0 4 0:2'], [0, 0, 1, 1, 2, 2, 3, 3]],
+    ['Row, Row, Row Your Boat', ['0:1.5 0:1.5 0 1:.5 2:1.5', '2 1:.5 2 3:.5 4:3', '7:.5 7:.5 7:.5 4:.5 4:.5 4:.5', '2:.5 2:.5 2:.5 0:.5 0:.5 0:.5', '4 3:.5 2 1:.5 0:3']],
+    ['Amazing Grace', ['0 3:2 5:.5 3:.5 5:2', '4 3:2 1 0:2', '0 3:2 5:.5 3:.5 5:2', '4 7:4'], [0, 1, 2, 3, 0, 1, '0 3:2 5:.5 3:.5 5:2 4 3:4']],
+    ['Joy to the World', ['7:2 6:1.5 5:.5 4:3', '3 2:2 1:2 0:3', '4 5:3 5 6:3 6 7:5', '7 7 6 5 4 4:1.5 3:.5 2'],
+      [0, 1, 2, 3, 3, '2 2 2 2 2:.5 3:.5 4:3 3:.5 2:.5 1 1 1 1:.5 2:.5 3:3 2:.5 1:.5 0 7:2 5 4:1.5 3:.5 2 3 2:2 1:2 0:4']]] }
 ];
 const parse = s => s.split(' ').map(x => { const [i, d] = x.split(':'); return { i: +i, d: +(d || 1) }; });
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('orchestre-' + k)) ?? d; } catch (x) { return d; } };
 const save = (k, v) => { try { localStorage.setItem('orchestre-' + k, JSON.stringify(v)); } catch (x) {} };
 
-let sound = load('son', true), turn = load('tour', [0, 0, 0]);
-let G = null;                                                                       // { free } ou { lev, title, parts, fin, step, bad }
+/* ---------- Les niveaux ---------- */
+const count = (m, l) => MODES[m].n[l > 15 ? 1 : 0];                                 // nombre d'animaux au niveau l du mode m
+/* Un niveau sur cinq est une chanson. Les autres mélodies sont tirées au sort, mais toujours les mêmes pour un même niveau. */
+function level(m, l) {
+  const M = MODES[m], t = (l - 1) / 5 | 0, n = count(m, l), g = { mode: m, level: l, pas: M.pas[0] + (M.pas[1] - M.pas[0]) * (l - 1) / (LAST - 1), step: 0, bad: 0 };
+  if (l % 5 === 0) { const [title, parts, fin] = M.chansons[t]; return { ...g, title, parts, fin: fin || parts.map((_, i) => i) }; }
+  let s = m * 1000 + l * 13, parts;
+  const rnd = k => { s = (s + 0x6D2B79F5) | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) % k; };
+  const MOVE = n > 4 ? [-3, -2, -1, -1, 0, 1, 1, 2, 3] : [-2, -1, -1, 0, 1, 1, 2], sizes = M.tailles[t], fresh = (m || l > 15) && (l - 1) % 15 < 4;
+  do {
+    parts = sizes.map((len, k) => {
+      let a; do {
+        a = [fresh && !k ? n - 1 : rnd(n)];                                         // le nouveau musicien commence
+        while (a.length < len) { const p = a[a.length - 1], j = p + MOVE[rnd(MOVE.length)]; if (j >= 0 && j < n && !(j === p && a[a.length - 2] === p)) a.push(j); }
+      } while (new Set(a).size < 2 || (k === sizes.length - 1 && a[len - 1]));      // pas toujours la même note ; la dernière phrase finit sur do
+      return a;
+    });
+  } while (new Set(parts.map(String)).size < parts.length || new Set(parts.flat()).size < Math.min(n, 4));
+  return { ...g, title: '', parts: parts.map(a => a.join(' ') + ':2'), fin: parts.map((_, i) => i) };
+}
+
+/* ---------- Avancement : une à trois étoiles par niveau réussi, gardées sur l'appareil ---------- */
+let stars = load('niveaux', []);
+stars = MODES.map((_, m) => (Array.isArray(stars?.[m]) ? stars[m] : []).slice(0, LAST).map(x => Math.max(1, Math.min(3, x | 0))));
+const won = m => stars[m].length, bar = m => `<i style="width:${won(m) / LAST * 100}%"></i><b>${won(m)} / ${LAST}</b>`;
+
+let sound = load('son', true), last = load('mode', -1);                             // last : dernier mode joué
+let G = null, M = 0;                                                                // G : partie en cours, { free } ou un niveau ; M : mode affiché sur la carte
 let phase = '', want = [], pos = 0, miss = 0, show = false, rec = [], played = false, idle = 0, run = 0;
 const wait = ms => { const k = run; return new Promise(r => setTimeout(() => k === run && r(), ms)); };   // une attente annulée ne reprend jamais
 
@@ -287,7 +426,7 @@ function sing(i, d = .7, vol = .4) {
 }
 const chime = (l, vol = .14) => { if (wake()) l.forEach(([f, t, d]) => tone(f, d, vol, 'triangle', t)); };
 
-/* ---------- Taille des animaux : la plus grande qui tient, en escalier s'ils sont sur une ligne ---------- */
+/* ---------- Tailles : les plus grandes qui tiennent ; les animaux sont en escalier s'ils sont sur une ligne ---------- */
 function size(el, cap) {
   const w = el.clientWidth, h = el.clientHeight, n = el.children.length; if (!w || !h || !n) return;
   const g = Math.max(6, Math.min(w, h) * .025); let top = 0, c = 0, one = false, pad = 0;
@@ -299,9 +438,18 @@ function size(el, cap) {
   el.style.padding = `0 ${pad}px`; el.style.setProperty('--g', g + 'px'); el.style.setProperty('--c', c + 'px');
   [...el.children].forEach((x, i) => x.style.setProperty('--h', up * i + 'px'));
 }
-const layout = () => { size($('pre'), 260); size($('band'), 330); };
+function sizeMap() {
+  const w = $('mwrap').clientWidth, h = $('mwrap').clientHeight, st = $('grid').style; if (!w || !h) return;
+  const g = Math.max(8, Math.min(w, h) * .035); let c = 0, k = 5;
+  for (const x of [5, 6, 10, 15]) { const r = LAST / x, v = Math.min((w - g * (x - 1)) / x, (h - g * r) / r, 150); if (v > c) { c = v; k = x; } }
+  st.setProperty('--k', k); st.setProperty('--c', Math.floor(c) + 'px'); st.setProperty('--g', g + 'px');
+}
+const layout = () => { size($('pre'), 260); size($('band'), 330); sizeMap(); };
 
 /* ---------- Affichage ---------- */
+const go = (...ids) => ['home', 'map', 'game', 'end', 'fin'].forEach(x => { $(x).hidden = !ids.includes(x); });
+const heads = n => `<span class="hs">${CAST.slice(0, n).map((_, i) => head(i)).join('')}</span>`;
+const cup = c => `<svg class="cup" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2b1b3d" stroke-width="4" stroke-linejoin="round"><path d="M28 20H13Q11 46 34 48M72 20H87Q89 46 66 48" fill="none" stroke-width="13"/><path d="M28 20H13Q11 46 34 48M72 20H87Q89 46 66 48" fill="none" stroke="${c}" stroke-width="6"/><path d="M44 58H56V76H44z" fill="${c}"/><path d="M26 10H74V38Q74 64 50 66Q26 64 26 38z" fill="${c}"/><path d="M28 75H72V91H28z" fill="${c}"/></g><path d="M34 16H42V40Q42 52 46 58Q34 54 34 38z" fill="#fff" opacity=".45"/><path d="M50 20l4.500 9.300 10.200 1.300-7.500 7 1.900 10.100L50 42.800l-9.100 4.900 1.900-10.100-7.500-7 10.200-1.300z" fill="#fff"/></svg>`;
 const who = i => $('band').children[i];
 const quiet = () => document.querySelectorAll('#band .hint').forEach(x => x.classList.remove('hint'));
 function light(i, ms = 380) {
@@ -321,17 +469,36 @@ function slots(upto, now = -1) {
   $('slots').innerHTML = want.map((x, k) => { const f = k < upto, g = !f && show; return `<i class="${f ? 'f' : g ? 'f g' : ''}${k === now ? ' now' : ''}" style="--n:${CAST[x.i].col}">${f || g ? head(x.i) : ''}</i>`; }).join('');
 }
 const lamps = () => { $('lamps').innerHTML = G.free ? '' : G.parts.map((_, k) => STAR(k < G.step)).join(''); };
+/* Grande image au milieu de l'écran, pendant d secondes */
+const pop = (h, d = 1) => { const q = $('pop'); q.innerHTML = h; q.style.setProperty('--d', d + 's'); q.classList.remove('go'); void q.offsetWidth; q.classList.add('go'); };
 
-const pop = h => { $('pop').innerHTML = h; $('pop').classList.remove('go'); void $('pop').offsetWidth; $('pop').classList.add('go'); };   // grande image au milieu de l'écran
+/* ---------- Accueil et carte des niveaux ---------- */
+const next = m => Math.min(LAST, won(m) + 1);                                       // prochain niveau à réussir
+function home() {
+  run++; clearTimeout(idle); G = null; phase = ''; go('home');
+  $('levels').innerHTML = MODES.map((v, m) => `<button type="button" class="lev" data-m="${m}">${heads(count(m, next(m)))}${v.age}<span class="bar">${bar(m)}</span>${won(m) === LAST ? cup(v.cup) : m === last ? `<span class="hand">${HAND}</span>` : ''}</button>`).join('') +
+    `<button type="button" class="lev" id="free"><span class="ico">${HAND}</span>Jouer librement</button>`;
+  layout();
+}
+function map(m) {
+  run++; clearTimeout(idle); G = null; phase = ''; M = m; go('map');
+  $('mtitle').innerHTML = `${heads(count(m, next(m)))}<span>${MODES[m].age}</span><span class="bar">${bar(m)}</span>`;
+  $('mreset').style.visibility = won(m) ? '' : 'hidden';
+  $('grid').innerHTML = Array.from({ length: LAST }, (_, k) => {
+    const l = k + 1, s = stars[m][k], now = k === won(m);
+    return `<button type="button" class="lv${now ? ' now' : ''}" data-l="${l}"${s || now ? '' : ' disabled'} aria-label="Niveau ${l}${s ? `, étoiles : ${s}` : ''}">${l}${s ? `<span class="st">${[1, 2, 3].map(x => STAR(x <= s)).join('')}</span>` : ''}${l % 5 ? '' : `<span class="mus"><svg viewBox="0 0 48 48">${CROCHE}</svg></span>`}${now ? `<span class="hand">${HAND}</span>` : ''}</button>`;
+  }).join('');
+  layout();
+}
 
 /* ---------- Écouter, puis rejouer ---------- */
 async function listen(delay = 700) {
-  run++; clearTimeout(idle); quiet(); want = parse(G.parts[G.step]); pos = 0; show = LEVELS[G.lev].aide === 2 || miss > 1;
-  setPhase('listen'); lamps(); slots(0); const pas = LEVELS[G.lev].pas;
+  run++; clearTimeout(idle); quiet(); want = parse(G.parts[G.step]); pos = 0; show = MODES[G.mode].aide || miss > 1;
+  setPhase('listen'); lamps(); slots(0);
   if (!G.step && !miss) { pop($('phase').innerHTML.replace(/([^>]+)$/, '<h2>$1</h2>')); delay = 1200; }
   await wait(delay);
   for (let k = 0; k < want.length; k++) {
-    const x = want[k], ms = Math.max(380, Math.min(x.d, 2) * pas);
+    const x = want[k], ms = Math.max(380, Math.min(x.d, 2) * G.pas);
     slots(k + 1); light(x.i, ms * .7); sing(x.i, Math.max(.6, ms / 1000)); await wait(ms);
   }
   await wait(350);
@@ -361,10 +528,10 @@ async function tap(i) {
   await wait(550); chime([[784, 0, .15], [1047, .12, .35]]);
   await wait(850); G.step < G.parts.length ? listen(300) : concert();
 }
-/* Toute la chanson, jouée par l'orchestre avec une basse */
+/* Tout le niveau, joué par l'orchestre avec une basse */
 async function concert() {
-  run++; quiet(); lamps(); const all = G.fin.flatMap(k => parse(G.parts[k])), pas = Math.min(400, LEVELS[G.lev].pas * .8); let beat = 0;
-  want = []; $('slots').innerHTML = `<span>${G.title}</span>`; setPhase('concert');
+  run++; quiet(); lamps(); const all = G.fin.flatMap(k => parse(G.parts[k] || k)), pas = Math.min(400, G.pas * .8); let beat = 0;
+  want = []; $('slots').innerHTML = `<span>${G.title || 'Niveau ' + G.level}</span>`; setPhase('concert');
   await wait(600);
   for (const x of all) {
     light(x.i, x.d * pas * .75); sing(x.i, Math.max(.5, x.d * pas / 900));
@@ -374,9 +541,34 @@ async function concert() {
   await wait(300); [...$('band').children].forEach((_, i) => light(i, 700)); chime([[523, 0, .7], [659, .05, .7], [784, .1, .7], [1047, .15, .9]]);
   await wait(1100); finish();
 }
+
+/* ---------- Niveau réussi, mode réussi, jeu fini ---------- */
 function finish() {
-  phase = 'end'; const s = G.bad <= 1 ? 3 : G.bad <= 4 ? 2 : 1;
-  $('stars').innerHTML = [1, 2, 3].map(k => STAR(k <= s)).join(''); $('song').textContent = G.title; $('end').hidden = false; $('next').focus({ preventScroll: true });
+  phase = 'end'; const { mode: m, level: l } = G, s = G.bad <= 1 ? 3 : G.bad <= 4 ? 2 : 1, end = l === LAST;
+  stars[m][l - 1] = Math.max(stars[m][l - 1] || 0, s); save('niveaux', stars);
+  if (end && m === MODES.length - 1) return finale();
+  $('stars').innerHTML = end ? cup(MODES[m].cup) : [1, 2, 3].map(k => STAR(k <= s)).join('');
+  $('bravo').textContent = end ? `${LAST} niveaux réussis !` : 'Bravo !';
+  $('song').innerHTML = end ? `<span>Maintenant : ${MODES[m + 1].age}</span>${heads(count(m + 1, next(m + 1)))}` : G.title;
+  $('prog').innerHTML = bar(m); $('prog').hidden = end; $('next').lastElementChild.textContent = end ? 'Continuer' : 'Niveau ' + (l + 1); $('again').hidden = end;
+  go('game', 'end'); $('next').focus({ preventScroll: true }); if (end) party();
+}
+function finale() {
+  phase = 'end'; go('game', 'fin');
+  $('finin').querySelector('.cup').innerHTML = cup(MODES[2].cup); $('tot').innerHTML = STAR(1) + stars.flat().reduce((a, b) => a + b, 0) + ' étoiles gagnées';
+  $('salut').innerHTML = CAST.map((a, i) => `<svg viewBox="0 0 100 140" style="--i:${i}">${a.art}</svg>`).join('');
+  $('conf').innerHTML = Array.from({ length: 40 }, (_, i) => `<span class="conf" style="left:${(i * 37) % 100}%;background:${CAST[i % 8].col};animation-delay:${-(i * 13 % 40) / 10}s;animation-duration:${3.4 + i % 5 * .5}s"></span>`).join('');
+  party();
+}
+/* Fanfare et applaudissements */
+function party() {
+  chime([[523, 0, .2], [523, .16, .2], [523, .32, .2], [698, .48, .5], [880, .48, .5], [784, .96, .25], [698, 1.2, .25], [784, 1.44, .25], [1047, 1.68, 1.2], [659, 1.68, 1.2], [523, 1.68, 1.2]]);
+  if (!wake()) return;
+  const n = AC.sampleRate * .03 | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * Math.exp(-k / n * 5);
+  for (let k = 0; k < 110; k++) {
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 1500; g.gain.value = .1 + Math.random() * .25;
+    s.connect(f).connect(g).connect(OUT); s.start(AC.currentTime + .4 + Math.random() * 3);
+  }
 }
 
 /* ---------- Mode libre : la partition garde les dernières notes, l'oreille rejoue tout ---------- */
@@ -387,25 +579,23 @@ async function replay() {
   setPhase('free');
 }
 
-/* ---------- Choix de la mélodie : une chanson connue, puis une surprise, etc. ---------- */
-function surprise(lev) {
-  let i = Math.random() * lev.n | 0; const all = lev.hasard.map(() => []);
-  all.forEach((part, k) => { while (part.length < lev.hasard[k]) { part.push(i); let j; do j = i + [-2, -1, -1, 0, 1, 1, 2][Math.random() * 7 | 0]; while (j < 0 || j >= lev.n || (j === i && part.at(-2) === i)); i = j; } });
-  const last = all.at(-1); last[last.length - 1] = 0;                               // finir sur do : la mélodie semble terminée
-  return ['Mélodie surprise', all.map(x => x.join(' '))];
-}
+/* ---------- Commencer un niveau ---------- */
 function open(g) {
-  run++; clearTimeout(idle); G = g; miss = 0; rec = []; played = false;
-  $('home').hidden = $('end').hidden = true; $('game').hidden = false;
-  $('band').innerHTML = people(G.free ? 8 : LEVELS[G.lev].n); layout(); lamps();
-  if (G.free) { setPhase('free'); tail(); } else if (G.step < G.parts.length) listen(); else concert();
+  run++; clearTimeout(idle); G = g; miss = 0; rec = []; played = false; want = []; go('game');
+  const n = G.free ? CAST.length : count(G.mode, G.level); $('band').innerHTML = people(n); $('lvl').hidden = !!G.free; layout(); lamps(); slots(0);
+  if (G.free) { setPhase('free'); return tail(); }
+  last = G.mode; save('mode', last);
+  $('lvl').innerHTML = `Niveau<span class="bar"><i style="width:${G.level / LAST * 100}%"></i><b>${G.level} / ${LAST}</b></span>`;
+  if (G.step >= G.parts.length) return concert();
+  const before = G.level > 1 ? count(G.mode, G.level - 1) : G.mode ? count(G.mode - 1, LAST) : n;
+  n > before && !G.step && !stars[G.mode][G.level - 1] ? welcome(n - 1) : listen();
 }
-function start(k) {
-  const lev = LEVELS[k], t = turn[k] = (turn[k] | 0) + 1; save('tour', turn);
-  const [title, parts, fin] = t % 2 ? lev.songs[(t - 1) / 2 % lev.songs.length] : surprise(lev);
-  open({ lev: k, title, parts, fin: fin || parts.map((_, i) => i), step: 0, bad: 0 });
+const start = (m, l) => open(level(m, l));
+/* Un nouveau musicien rejoint l'orchestre */
+async function welcome(i) {
+  run++; setPhase('hello'); pop(`<svg class="who" viewBox="0 0 100 140">${CAST[i].art}</svg><h2>${CAST[i].name} arrive !</h2>`, 2.8);
+  await wait(500); sing(i, 1); await wait(400); chime([[523, 0, .15], [659, .12, .15], [784, .24, .35]]); await wait(1900); listen();
 }
-function home() { run++; clearTimeout(idle); G = null; phase = ''; $('end').hidden = $('game').hidden = true; $('home').hidden = false; layout(); }
 function icon() {
   $('snd').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="${sound ? 'M15.500 9q2.500 3 0 6M18.500 6.500q4.500 5.500 0 11' : 'M16 9.500l5 5M21 9.500l-5 5'}"/></svg>`;
   $('snd').setAttribute('aria-pressed', sound); $('ear').innerHTML = sound ? EAR : EYE; $('ear').setAttribute('aria-label', sound ? 'Réécouter' : 'Revoir');
@@ -414,8 +604,8 @@ function icon() {
 
 /* ---------- Boutons ---------- */
 $('pre').innerHTML = people(5).replaceAll('<button type="button"', '<span').replaceAll('</button>', '</span>');
-$('levels').innerHTML = LEVELS.map((v, k) => `<button type="button" class="lev" data-k="${k}"><span class="hs">${CAST.slice(0, v.n).map((_, i) => head(i)).join('')}</span>${v.age}</button>`).join('') + `<button type="button" class="lev" id="free"><span class="ico">${HAND}</span>Jouer librement</button>`;
-$('levels').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; wake(); b.id === 'free' ? open({ free: true }) : start(+b.dataset.k); };
+$('levels').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; wake(); b.id === 'free' ? open({ free: true }) : map(+b.dataset.m); };
+$('grid').onclick = ev => { const b = ev.target.closest('.lv'); if (b && !b.disabled) { wake(); start(M, +b.dataset.l); } };
 $('band').onpointerdown = ev => { const c = ev.target.closest('.ch'); if (c) { try { c.releasePointerCapture(ev.pointerId); } catch (x) {} wake(); tap(+c.dataset.i); } };
 $('band').onclick = ev => { const c = ev.target.closest('.ch'); if (c && ev.detail === 0) tap(+c.dataset.i); };   // clavier et VoiceOver
 addEventListener('keydown', ev => { const i = +ev.key - 1; if (G && !ev.repeat && !ev.ctrlKey && !ev.metaKey && who(i)) tap(i); });
@@ -424,15 +614,26 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && G 
 addEventListener('contextmenu', ev => ev.preventDefault());
 $('ear').onclick = () => G.free ? replay() : listen(300);
 $('snd').onclick = () => { sound = !sound; save('son', sound); icon(); chime([[660, 0, .15]]); };
-$('back').onclick = $('other').onclick = home;
-$('next').onclick = () => start(G.lev);
-$('again').onclick = () => open({ ...G, step: 0, bad: 0 });
-const ro = new ResizeObserver(layout); ro.observe($('show')); ro.observe($('wrap'));
+$('back').onclick = $('mhome').onclick = $('fhome').onclick = home;
+$('other').onclick = () => map(G.mode);
+$('again').onclick = () => start(G.mode, G.level);
+$('next').onclick = () => { const m = G.mode + (G.level === LAST); G.level < LAST ? start(m, G.level + 1) : won(m) < LAST ? start(m, next(m)) : map(m); };
+/* Recommencer depuis le début : toujours demander avant d'effacer */
+let erase = null;
+const ask = (text, f) => { erase = f; $('askp').textContent = text; $('ask').hidden = false; $('no').focus({ preventScroll: true }); };
+$('no').onclick = () => { $('ask').hidden = true; };
+$('yes').onclick = () => { $('ask').hidden = true; erase(); save('niveaux', stars); save('mode', last); };
+$('mreset').onclick = () => ask(`Les niveaux réussis « ${MODES[M].age} » seront effacés.`, () => { stars[M] = []; map(M); });
+$('reset').onclick = () => ask('Tous les niveaux réussis seront effacés.', () => { stars = MODES.map(() => []); last = -1; home(); });
+const ro = new ResizeObserver(layout); ['show', 'wrap', 'mwrap'].forEach(x => ro.observe($(x)));
 
 /* ---------- Démarrage (une partie en cours survit à une mise à jour de la page) ---------- */
 const hot = window.claude?.hot;
-hot?.snapshot(() => ({ G }));
-const boot = d => { icon(); layout(); if (d?.G?.free || LEVELS[d?.G?.lev]) open(d.G); };
+hot?.snapshot(() => ({ G: G && (G.free ? { free: true } : { mode: G.mode, level: G.level, step: G.step, bad: G.bad }) }));
+const boot = d => {
+  const g = d?.G; icon();
+  if (g?.free) open({ free: true }); else if (MODES[g?.mode] && g.level >= 1 && g.level <= LAST) open({ ...level(g.mode, g.level), step: g.step | 0, bad: g.bad | 0 }); else home();
+};
 hot?.ready ? hot.ready(boot) : boot();
 }
 </script>
