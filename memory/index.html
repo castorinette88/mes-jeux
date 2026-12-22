@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Memory des animaux</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mes jeux">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f58a3c">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../img/icone-180.png">
+<link rel="icon" href="../img/icone-180.png">
+<style>@font-face{font-family:"Lilita One";src:url(../lilita-one.woff2) format("woff2");font-display:block}</style>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});</script>
+<style>
+:root{color-scheme:light;--ink:#2b1b3d;--red:#e8323c;--sun:#ffd23e;--back:#0b6f86;--s:clamp(14px,min(4.6vw,5vh),24px)}
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#f58a3c;color:var(--ink);font:var(--s)/1.2 "Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#decor{position:fixed;inset:0;width:100%;height:100%}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2{font-weight:400;font-size:clamp(32px,min(10vw,12vh),64px);line-height:1;color:#fff;-webkit-text-stroke:.18em var(--ink);paint-order:stroke fill;text-align:center;text-wrap:balance}
+main{position:relative;height:100%;padding:14px 16px;display:flex}
+
+/* Accueil */
+#home{width:100%;max-width:1100px;margin:auto;height:100%;display:grid;gap:14px;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+#set{display:grid;gap:12px;justify-items:center}
+#count{display:flex;align-items:center;justify-content:center;gap:16px}
+#count output{color:#fff;-webkit-text-stroke:.22em var(--ink);paint-order:stroke fill;font-size:calc(var(--s)*1.15);width:4.6em;text-align:center;line-height:1}
+#num{-webkit-text-stroke:.16em var(--ink);display:block;font-size:calc(var(--s)*2.8)}
+.round{width:calc(var(--s)*2.7);height:calc(var(--s)*2.7);min-width:44px;min-height:44px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #2b1b3d44;display:grid;place-items:center;flex:none}
+.round svg{width:52%;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.round:active{transform:translateY(3px);box-shadow:0 1px 0 #2b1b3d44}
+.round:disabled{opacity:.4;cursor:default}
+#range{appearance:none;-webkit-appearance:none;width:min(100%,340px);height:44px;background:none;margin:0;cursor:pointer}
+#range::-webkit-slider-runnable-track{height:14px;border-radius:9px;background:#fff}
+#range::-moz-range-track{height:14px;border-radius:9px;background:#fff}
+#range::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-11px;border-radius:50%;background:var(--red);border:5px solid #fff;box-shadow:0 2px 0 #2b1b3d66}
+#range::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--red);border:5px solid #fff}
+.big{background:var(--red);color:#fff;font-size:calc(var(--s)*1.5);padding:.38em 1.5em;border-radius:3em;box-shadow:0 6px 0 #8f1526}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #8f1526}
+.alt{background:#fff;color:var(--ink);box-shadow:0 6px 0 #2b1b3d55;font-size:var(--s);padding:.7em 1.3em}
+
+/* Plateau (et son aperçu sur l'accueil) */
+.grid{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:var(--g);position:absolute;inset:0}
+.hold{position:relative;min-height:0;width:100%}
+.grid>*{width:var(--c);height:var(--c);border-radius:calc(var(--c)*.16);flex:none}
+.face{display:block;overflow:hidden;border:calc(var(--c)*.05) solid #fff;background:var(--bg)}
+.face svg{display:block;width:100%;height:100%}
+#pre .face{box-shadow:0 3px 0 #2b1b3d44}
+#game{width:100%;display:flex;flex-direction:column;gap:12px}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#score{background:var(--ink);color:#fff;border-radius:2em;padding:.5em 1.1em;text-align:center;font-variant-numeric:tabular-nums}
+#wrap{flex:1}
+.card{background:none;perspective:700px;position:relative}
+.in{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .32s}
+.in>*{position:absolute;inset:0;border-radius:calc(var(--c)*.16);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.in .face{transform:rotateY(180deg)}
+.dos{background:var(--back);border:calc(var(--c)*.05) solid #fff;display:grid;place-items:center;box-shadow:0 3px 0 #2b1b3d55}
+.dos svg{width:62%;fill:#6fd0d6}
+.up .in{transform:rotateY(180deg)}
+.ok .face{border-color:var(--sun)}
+.ok{animation:hop .5s .25s}
+.no{animation:shake .4s .3s}
+@keyframes hop{40%{transform:scale(1.13)}}
+@keyframes shake{25%{transform:translateX(-5%)}75%{transform:translateX(5%)}}
+#name{position:fixed;left:50%;bottom:max(14px,4vh);transform:translate(-50%,200%);opacity:0;background:var(--sun);border-radius:2em;padding:.35em 1.1em;font-size:calc(var(--s)*1.4);white-space:nowrap;pointer-events:none;transition:transform .2s;z-index:3;box-shadow:0 4px 0 #2b1b3d66}
+#name.on{opacity:1;transform:translate(-50%,0)}
+
+/* Fin de partie */
+#end{position:fixed;inset:0;background:#2b1b3dcc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(18px,3.5vh);padding:16px;color:#fff;text-align:center;z-index:4}
+#stars svg{width:min(20vw,19vh,96px);margin:0 4px;fill:#ffffff33}
+#stars .y{fill:var(--sun)}
+#best{color:var(--sun)}
+#btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
+@media(orientation:landscape){
+  #home{grid-template:1fr auto auto 1fr/minmax(0,1fr) minmax(0,1.15fr);gap:0 28px}
+  #home h1{grid-area:2/1;margin-bottom:min(20px,4vh);font-size:clamp(30px,min(5.6vw,12vh),64px)}
+  #set{grid-area:3/1}
+  #show{grid-area:1/2/-1/3}
+  #game{flex-direction:row}
+  #bar{flex-direction:column}
+  #score{border-radius:1em;padding:.5em .7em}
+}
+/* Grande tablette (iPad Pro 12,9 pouces : 1366 × 1024), dans les deux sens */
+@media(min-width:900px) and (min-height:850px){
+  :root{--s:32px}
+  main{padding:28px 32px}
+  #home{max-width:1300px;gap:26px}
+  h1,h2,#home h1{font-size:88px}
+  #set{gap:22px}
+  #range{width:min(100%,480px);height:60px}
+  #range::-webkit-slider-runnable-track{height:20px;border-radius:12px}
+  #range::-webkit-slider-thumb{width:54px;height:54px;margin-top:-17px;border-width:7px}
+  #game{gap:24px}
+  #stars svg{width:150px}
+  #end{gap:28px}
+}
+@media(min-width:900px) and (min-height:850px) and (orientation:landscape){#home{gap:0 48px}#home h1{margin-bottom:36px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+main{padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+@media(min-width:900px) and (min-height:850px){main{padding:max(28px,env(safe-area-inset-top)) 32px max(28px,env(safe-area-inset-bottom))}}
+#menu{position:absolute;color:inherit;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:2}
+#home[hidden]~#menu{display:none}
+@media(orientation:landscape) and (max-height:600px){#menu{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}}
+@media(orientation:portrait){#home{padding-top:calc(var(--s)*3)}}
+</style>
+</head>
+<body>
+<svg id="decor" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="ciel" x2="0" y2="1"><stop stop-color="#f4733c"/><stop offset=".8" stop-color="#ffc24d"/></linearGradient></defs>
+  <path fill="url(#ciel)" d="M0 0h800v600H0z"/>
+  <circle cx="400" cy="400" r="150" fill="#ffe08a"/>
+  <path fill="#ee9a4a" d="M0 440Q120 380 250 430T520 420T800 425V600H0z"/>
+  <path fill="#d97538" d="M0 490Q200 440 420 485T800 470V600H0z"/>
+  <g fill="#8f3f3a"><path d="M262 500q8-50-14-86l7-3q12 24 15 42q6-22 22-38l6 4q-24 34-22 81z"/><path d="M196 414q6-30 46-32q14-20 44-14q38-6 48 18q24 4 26 28z"/><path d="M560 492q6-40-10-68l6-3q10 18 12 34q5-18 18-30l5 4q-20 26-18 63z"/><path d="M508 424q4-24 36-26q14-16 38-10q30-4 36 14q20 4 22 22z"/></g>
+  <path fill="#b4532f" d="M0 540Q240 500 460 535T800 520V600H0z"/>
+</svg>
+<main>
+  <section id="home">
+    <h1>Memory des animaux</h1>
+    <div id="show" class="hold"><div id="pre" class="grid" aria-hidden="true"></div></div>
+    <div id="set">
+      <div id="count">
+        <button id="less" class="round" type="button" aria-label="Moins de cartes"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <output for="range"><b id="num" style="font-weight:400">12</b>cartes</output>
+        <button id="more" class="round" type="button" aria-label="Plus de cartes"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+      <input id="range" type="range" min="4" max="40" step="2" value="12" aria-label="Nombre de cartes">
+      <button id="play" class="big" type="button">Jouer</button>
+    </div>
+  </section>
+  <section id="game" hidden>
+    <div id="bar">
+      <button id="back" class="round" type="button" aria-label="Changer le nombre de cartes"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6.500 10v9h11v-9"/></svg></button>
+      <div id="score"></div>
+      <button id="snd" class="round" type="button" aria-label="Son"></button>
+    </div>
+    <div id="wrap" class="hold"><div id="board" class="grid"></div></div>
+  </section>
+<a id="menu" class="round" href="../" aria-label="Tous les jeux"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+</main>
+<div id="name" role="status"></div>
+<div id="end" role="dialog" aria-labelledby="bravo" hidden>
+  <div id="stars" aria-hidden="true"></div>
+  <h2 id="bravo">Bravo !</h2>
+  <p id="res"></p>
+  <p id="best"></p>
+  <div id="btns"><button id="again" class="big" type="button">Rejouer</button><button id="other" class="big alt" type="button">Changer les cartes</button></div>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ---------- Dessins : petites formes dans un carré de 100 × 100 ---------- */
+const e = (x, y, rx, ry, f, r = 0) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"${r ? ` transform="rotate(${r} ${x} ${y})"` : ''}/>`;
+const p = (d, f) => `<path d="${d}" fill="${f}"/>`;
+const l = (d, c = K, w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const two = s => s + `<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`;             // copie en miroir
+const K = '#2b1b3d', W = '#fff';
+const eyes = (x, y, r = 5) => two(e(x, y, r, r * 1.15, K)) + e(x + 1.6, y - 2, r * .34, r * .34, W) + e(101.6 - x, y - 2, r * .34, r * .34, W);
+const smile = (y, w = 8) => l(`M${50 - w} ${y}Q${50 - w / 2} ${y + 6} 50 ${y}Q${50 + w / 2} ${y + 6} ${50 + w} ${y}`);
+const nose = (y, c = K, w = 7) => p(`M${50 - w} ${y}Q50 ${y - 5} ${50 + w} ${y}Q${50 + w * .5} ${y + 8} 50 ${y + 8}Q${50 - w * .5} ${y + 8} ${50 - w} ${y}z`, c);
+const ring = (n, R, r, f) => Array.from({ length: n }, (_, i) => e(+(50 + R * Math.cos(i * 6.2832 / n)).toFixed(1), +(52 + R * Math.sin(i * 6.2832 / n)).toFixed(1), r, r, f)).join('');
+
+const ANIMALS = [
+  ['Le lion', '#7ed0e8', ring(12, 32, 12, '#b4491c') + e(50, 52, 33, 33, '#b4491c') + two(e(27, 30, 8, 8, '#f6b03c') + e(27, 30, 4, 4, '#d9822b')) + e(50, 54, 27, 26, '#f9bd4a') + e(50, 66, 14, 10, '#ffe6b0') + eyes(39, 50) + nose(58, '#7a2b1a') + smile(69)],
+  ['L’éléphant', '#ffd257', two(e(19, 46, 19, 25, '#7f93ad') + e(21, 47, 12, 17, '#f2a9b8')) + e(50, 46, 27, 29, '#9db0c8') + two(p('M35 66Q32 80 24 80Q32 86 41 70z', W)) + p('M39 52Q41 72 41 82Q42 95 55 94Q66 93 65 83L57 83Q57 87 54 86Q52 85 53 78Q58 64 61 52z', '#9db0c8') + l('M44 68Q50 71 56 68M43 77Q48 79 52 77', '#7f93ad', 2.5) + eyes(37, 45)],
+  ['La girafe', '#8fd16a', two(l('M41 28L38 12', '#c98a2e', 5) + e(38, 11, 5, 5, '#7a4420') + e(21, 36, 13, 7, '#f7c351', 20) + e(22, 36, 7, 3.5, '#f2a08a', 20)) + p('M29 36Q30 20 50 20Q70 20 71 36Q69 52 66 66H34Q31 52 29 36z', '#f7c351') + p('M43 21Q50 19 57 21Q58 32 50 33Q42 32 43 21zM29 38Q37 36 36 45Q35 52 31 48zM71 38Q63 36 64 45Q65 52 69 48z', '#b8692a') + e(50, 74, 24, 17, '#ffe2a6') + two(e(42, 70, 3, 4, '#8a4a22')) + smile(80, 9) + eyes(39, 50)],
+  ['Le singe', '#ffb1c8', two(e(16, 50, 13, 14, '#7d4526') + e(17, 50, 7.500, 8.500, '#f3bd8c')) + e(50, 48, 34, 34, '#7d4526') + two(e(39, 46, 14, 15, '#f3bd8c')) + e(50, 66, 25, 17, '#f3bd8c') + eyes(39, 47) + two(e(46, 60, 2, 2.6, '#7d4526')) + l('M37 68Q50 80 63 68')],
+  ['Le cochon', '#8ed8c0', two(p('M18 18Q36 16 42 30L25 44Q15 32 18 18z', '#ef7fa0')) + e(50, 54, 36, 33, '#ffa9c0') + e(50, 62, 17, 12, '#ef7fa0') + two(e(44, 62, 3.4, 5, '#a63a60') + e(24, 62, 5, 4, '#ff8bab')) + eyes(34, 46) + l('M42 79Q50 85 58 79')],
+  ['La vache', '#74c365', two(p('M30 24Q17 22 20 8Q28 18 40 18z', '#f3dfae') + e(15, 38, 13, 8, '#2f2a3c', 18) + e(17, 39, 7, 4, '#f7a9b6', 18)) + p('M26 34Q28 16 50 16Q72 16 74 34L70 70H30z', W) + p('M26 34Q28 17 47 16Q52 36 42 54Q30 60 28 52z', '#2f2a3c') + e(50, 74, 27, 17, '#f7a9b6') + two(e(40, 72, 3.500, 5, '#b04a66')) + l('M42 83Q50 88 58 83') + e(38, 43, 7, 8, W) + eyes(38, 44)],
+  ['Le chat', '#a58cf0', two(p('M17 12Q34 16 44 30L18 48Q12 28 17 12z', '#6b7388') + p('M22 21Q31 23 36 31L23 40Q20 30 22 21z', '#ffb3c1')) + e(50, 56, 36, 31, '#8a93a8') + p('M46 26H54L52 40H48zM36 28L42 27L43 37zM64 28L58 27L57 37z', '#5a6176') + two(e(41, 68, 11, 9, W) + e(35, 52, 8, 9, '#c9f06a') + l('M26 66L8 62M26 71L9 74', W, 2.500)) + two(e(35, 53, 3.500, 7, K)) + nose(60, '#f0708a', 5) + smile(70, 7)],
+  ['Le chien', '#ff9a6b', e(50, 50, 32, 34, '#f7e3c4') + p('M50 16Q82 16 82 48Q82 62 72 60Q58 56 58 40Q58 24 50 16z', '#b06a35') + two(p('M26 20Q8 20 7 46Q7 66 17 68Q26 66 28 48Q30 34 34 26z', '#83461f')) + e(50, 67, 20, 15, W) + p('M43 74H57V84Q50 94 43 84z', '#f0607c') + eyes(37, 48) + nose(58, K, 9) + smile(73, 10)],
+  ['Le lapin', '#5fb4f0', two(e(36, 25, 10, 25, '#efe8f2', -8) + e(36, 27, 5, 18, '#ffb0c4', -8)) + e(50, 63, 31, 28, W) + two(e(29, 70, 6, 5, '#ffd0dc')) + p('M45 78H55V88Q50 90 45 88z', '#e4dcea') + l('M50 78V88', K, 1.500) + eyes(38, 58) + nose(67, '#f0708a', 5) + smile(76, 8)],
+  ['La grenouille', '#ffc0dc', two(e(29, 29, 15, 15, '#4cae4a') + e(29, 28, 10, 10, W)) + e(50, 59, 40, 29, '#5cc455') + e(50, 74, 28, 12, '#b9ea8f') + eyes(30, 29, 5.500) + two(e(46, 50, 1.800, 2.200, '#2c7a34') + e(20, 62, 5, 4, '#f59aa0')) + l('M24 61Q50 82 76 61', '#1f6430', 3.500)],
+  ['Le pingouin', '#a9e4f7', two(p('M19 52Q4 66 8 82Q18 80 26 70z', '#262b4a')) + p('M18 60Q16 12 50 12Q84 12 82 60Q82 94 50 94Q18 94 18 60z', '#343a62') + two(e(39, 45, 14, 17, W)) + e(50, 73, 24, 20, W) + eyes(39, 44) + p('M40 54Q50 48 60 54Q54 65 50 65Q46 65 40 54z', '#ff9d2e') + two(e(27, 58, 4, 3, '#ffb1c0'))],
+  ['Le panda', '#ff7d7d', two(e(22, 24, 13, 13, '#2f2a3c')) + e(50, 54, 38, 34, W) + two(e(34, 50, 10, 13, '#2f2a3c', 25)) + two(e(36, 49, 4.500, 5, W) + e(36.500, 50, 2.800, 3.400, K)) + nose(62, K, 6) + smile(73)],
+  ['Le tigre', '#3fb8a5', two(e(23, 26, 12, 12, '#e8701f') + e(23, 26, 6, 6, '#ffd9b8')) + e(50, 54, 37, 34, '#ff9135') + p('M46 21H54L50 40zM33 24L41 22L42 35zM67 24L59 22L58 35zM13 50L28 54L13 60zM15 66L29 66L19 74zM87 50L72 54L87 60zM85 66L71 66L81 74z', K) + two(e(41, 69, 13, 11, W)) + eyes(36, 50) + nose(59, '#d94a5c', 7) + smile(71)],
+  ['L’ours', '#ffe27a', two(e(23, 25, 13, 13, '#6f3f20') + e(23, 25, 7, 7, '#c98a57')) + e(50, 54, 36, 34, '#8c5229') + e(50, 67, 17, 14, '#e6b98a') + eyes(36, 49) + nose(60, K, 8) + smile(72)],
+  ['Le renard', '#6cc3f2', two(p('M14 10Q32 16 42 30L18 46Q10 26 14 10z', '#d9531e') + p('M20 20Q29 23 34 31L22 38Q18 28 20 20z', K)) + p('M12 44Q24 24 50 26Q76 24 88 44Q80 74 50 90Q20 74 12 44z', '#f4722b') + two(p('M12 44Q32 50 50 74V90Q20 74 12 44z', W)) + eyes(35, 50) + e(50, 84, 7, 6, K)],
+  ['Le poussin', '#c79bf2', p('M46 18Q40 4 50 8Q58 0 55 18z', '#f5b016') + two(p('M16 58Q2 62 8 76Q18 80 26 70z', '#f5b016')) + e(50, 54, 36, 37, '#ffdc3d') + eyes(35, 48, 5.500) + p('M39 56Q50 48 61 56Q50 62 39 56z', '#ff8a1f') + p('M41 58Q50 64 59 58Q50 74 41 58z', '#d95f0e') + two(e(25, 60, 5, 4, '#ffab5c'))],
+  ['Le cheval', '#ffb84a', two(p('M30 30Q24 14 34 6Q43 14 43 26z', '#a3521f')) + p('M28 34Q30 18 50 18Q70 18 72 34Q70 50 66 72H34Q30 50 28 34z', '#c8662b') + p('M45 30Q50 26 55 30L57 68H43z', W) + e(50, 77, 21, 16, '#efc09a') + p('M40 8Q50 2 60 8Q68 20 58 38Q54 30 50 40Q44 32 38 36Q36 18 40 8z', '#5a2412') + two(e(42, 74, 3, 4.500, '#7a3a1c')) + l('M42 85Q50 89 58 85') + eyes(35, 48)],
+  ['Le canard', '#f58fa8', e(50, 46, 32, 35, '#1f9a63') + p('M20 74Q50 92 80 74Q88 86 88 100H12Q12 86 20 74z', '#9a6a4a') + p('M22 70Q50 88 78 70L80 77Q50 96 20 77z', W) + e(41, 24, 12, 6, '#4fc48a', -20) + eyes(36, 40) + p('M24 58Q36 50 50 50Q64 50 76 58Q72 72 50 72Q28 72 24 58z', '#ffc02e') + l('M28 60Q50 68 72 60', '#d98a12', 2.500) + two(e(46, 55, 1.500, 2, '#b06c0a'))],
+  ['Le mouton', '#90cf5e', ring(10, 30, 14, '#fbf5ea') + e(50, 52, 30, 30, '#fbf5ea') + two(e(20, 50, 13, 7, '#4a3f55', -15) + e(21, 50, 7, 3.500, '#f2a9b8', -15)) + p('M31 46Q32 32 50 32Q68 32 69 46Q68 82 50 84Q32 82 31 46z', '#5d5069') + two(e(40, 30, 10, 9, '#fbf5ea') + e(41, 53, 6.500, 7.500, W)) + e(50, 26, 11, 10, '#fbf5ea') + eyes(41.500, 54, 3.800) + two(e(46, 69, 1.800, 2.400, K)) + l('M44 75Q50 79 56 75')],
+  ['Le hibou', '#3d58b8', two(p('M20 10Q34 14 44 24L20 42z', '#8a5630')) + p('M16 52Q16 20 50 20Q84 20 84 52Q84 94 50 94Q16 94 16 52z', '#a86c3d') + e(50, 78, 22, 17, '#f1cf9a') + l('M40 74l4 4l4-4M52 74l4 4l4-4M46 83l4 4l4-4', '#a86c3d', 2.500) + two(e(34, 46, 17, 17, '#f9e6c3') + e(34, 46, 11, 11, '#ffc02e')) + eyes(35, 46, 6) + p('M43 53Q50 49 57 53L50 67z', '#f0762a')]
+].map(([name, bg, art]) => ({ name, bg, art }));
+const PAW = '<svg viewBox="0 0 100 100"><path d="M50 48Q66 48 74 66Q80 86 62 84Q50 80 38 84Q20 86 26 66Q34 48 50 48z"/><ellipse cx="20" cy="46" rx="9" ry="12"/><ellipse cx="39" cy="27" rx="10" ry="13"/><ellipse cx="61" cy="27" rx="10" ry="13"/><ellipse cx="80" cy="46" rx="9" ry="12"/></svg>';
+const face = a => `<span class="face" style="--bg:${ANIMALS[a].bg}"><svg viewBox="0 0 100 100" aria-hidden="true">${ANIMALS[a].art}</svg></span>`;
+
+/* ---------- Réglages faciles à modifier ---------- */
+const MIN = 4, MAX = ANIMALS.length * 2, LOOK = 1300;                              // LOOK : temps pour regarder deux cartes différentes (ms)
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('memory-' + k)) ?? d; } catch (x) { return d; } };
+const save = (k, v) => { try { localStorage.setItem('memory-' + k, JSON.stringify(v)); } catch (x) {} };
+const mix = a => { a = [...a]; for (let i = a.length; i > 1;) { const j = Math.random() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fit = n => { n = Math.round((+n || 12) / 2) * 2; return Math.max(MIN, Math.min(MAX, n)); };
+
+let n = fit(load('cartes', 12)), sound = load('son', true), best = load('records', {});
+let order = mix(ANIMALS.keys());                                                    // animaux de la prochaine partie
+let G = null, open = [], timer = 0, endTimer = 0, nameTimer = 0;                    // G = { deck, done, tries }
+
+/* ---------- Sons ---------- */
+let AC = null;
+function notes(list, type = 'triangle', vol = .16) {
+  if (!sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state !== 'running') AC.resume().catch(() => {});
+    list.forEach(([f, t, d]) => {
+      const o = AC.createOscillator(), g = AC.createGain(), s = AC.currentTime + t;
+      o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(.001, s + d);
+      o.connect(g).connect(AC.destination); o.start(s); o.stop(s + d);
+    });
+  } catch (x) {}
+}
+
+/* ---------- Taille des cartes : la plus grande qui tient à l'écran ---------- */
+function size(el, count, cap) {
+  const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+  const g = Math.max(5, Math.min(w, h) * .02); let top = 0, c = 0;
+  for (let k = 1; k <= count; k++) {
+    const r = Math.ceil(count / k), s = Math.min((w - g * (k - 1)) / k, (h - g * (r - 1)) / r, cap), v = count % k ? s * .9 : s;
+    if (v > top + .01) { top = v; c = s; el.style.padding = `0 ${Math.max(0, (w - k * s - (k - 1) * g) / 2 - 1)}px`; }
+  }
+  el.style.setProperty('--g', g + 'px'); el.style.setProperty('--c', Math.floor(c) + 'px');
+}
+const layout = () => { size($('pre'), n, 260); if (G) size($('board'), G.deck.length, 340); };
+
+/* ---------- Accueil ---------- */
+function setN(v) {
+  n = fit(v); save('cartes', n);
+  $('num').textContent = n; $('range').value = n; $('less').disabled = n <= MIN; $('more').disabled = n >= MAX;
+  $('pre').innerHTML = Array.from({ length: n }, (_, i) => face(order[i % (n / 2)])).join('');
+  layout();
+}
+function home() {
+  clearTimeout(timer); clearTimeout(endTimer); G = null; open = []; $('name').classList.remove('on');
+  $('end').hidden = $('game').hidden = true; $('home').hidden = false; setN(n);
+}
+
+/* ---------- Partie ---------- */
+function draw() {
+  $('home').hidden = $('end').hidden = true; $('game').hidden = false;
+  $('board').innerHTML = G.deck.map((a, i) => { const ok = G.done.includes(a); return `<button type="button" class="card${ok ? ' up' : ''}" data-i="${i}" aria-label="${ok ? ANIMALS[a].name : 'Carte ' + (i + 1)}"><span class="in"><span class="dos">${PAW}</span>${face(a)}</span></button>`; }).join('');
+  score(); layout();
+}
+function start() {
+  clearTimeout(timer); clearTimeout(endTimer); open = [];
+  const pick = order.slice(0, n / 2); order = mix(order);
+  G = { deck: mix([...pick, ...pick]), done: [], tries: 0 }; draw();
+}
+const score = () => { $('score').textContent = `${G.done.length} / ${G.deck.length / 2}`; $('score').setAttribute('aria-label', `${G.done.length} paires trouvées sur ${G.deck.length / 2}`); };
+const card = i => $('board').children[i];
+function hide() {
+  clearTimeout(timer);
+  open.forEach(i => { card(i).classList.remove('up', 'no'); card(i).setAttribute('aria-label', 'Carte ' + (i + 1)); }); open = [];
+}
+function tap(i) {
+  const a = G.deck[i];
+  if (G.done.includes(a) || (open.length === 1 && open[0] === i)) return;
+  if (open.length === 2) hide();                                                    // un doigt pressé n'attend pas
+  open.push(i); card(i).classList.add('up'); card(i).setAttribute('aria-label', ANIMALS[a].name);
+  if (open.length < 2) return notes([[520, 0, .12]]);
+  G.tries++;
+  if (G.deck[open[0]] !== a) { open.forEach(k => card(k).classList.add('no')); notes([[300, .1, .18], [240, .25, .25]], 'sine'); timer = setTimeout(hide, LOOK); return; }
+  G.done.push(a); open.forEach(k => card(k).classList.add('ok')); open = []; score();
+  notes([[660, .1, .2], [880, .22, .35]]);
+  $('name').textContent = ANIMALS[a].name + ' !'; $('name').classList.add('on'); clearTimeout(nameTimer); nameTimer = setTimeout(() => $('name').classList.remove('on'), 1500);
+  if (G.done.length * 2 === G.deck.length) endTimer = setTimeout(win, 1500);
+}
+function win() {
+  const k = G.deck.length, t = G.tries, r = t / (k / 2), s = r <= 1.7 ? 3 : r <= 2.6 ? 2 : 1, old = best[k];
+  $('stars').innerHTML = [1, 2, 3].map(i => `<svg viewBox="0 0 24 24"${i <= s ? ' class="y"' : ''}><path d="M12 1.500l3.200 6.700 7.300 1-5.300 5.100 1.300 7.300L12 18.100l-6.500 3.500 1.300-7.300L1.500 9.200l7.300-1z"/></svg>`).join('');
+  $('res').textContent = `${k / 2} paires trouvées en ${t} essais`;
+  $('best').textContent = !old ? '' : t < old ? 'Nouveau record !' : `Record avec ${k} cartes : ${old} essais`;
+  if (!old || t < old) { best[k] = t; save('records', best); }
+  $('name').classList.remove('on'); $('end').hidden = false; $('again').focus({ preventScroll: true });
+  notes([[523, 0, .2], [659, .14, .2], [784, .28, .2], [1047, .42, .6]]);
+}
+function icon() {
+  $('snd').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="${sound ? 'M15.500 9q2.500 3 0 6M18.500 6.500q4.500 5.500 0 11' : 'M16 9.500l5 5M21 9.500l-5 5'}"/></svg>`;
+  $('snd').setAttribute('aria-pressed', sound);
+}
+
+$('less').onclick = () => setN(n - 2);
+$('more').onclick = () => setN(n + 2);
+$('range').oninput = () => setN($('range').value);
+$('play').onclick = $('again').onclick = () => { start(); notes([[440, 0, .1], [660, .1, .2]]); };
+$('back').onclick = $('other').onclick = home;
+$('snd').onclick = () => { sound = !sound; save('son', sound); icon(); notes([[660, 0, .15]]); };
+$('board').onclick = ev => { const c = ev.target.closest('.card'); if (c && G) tap(+c.dataset.i); };
+const ro = new ResizeObserver(layout); ro.observe($('show')); ro.observe($('wrap'));
+
+/* ---------- Démarrage (une partie en cours survit à une mise à jour de la page) ---------- */
+const hot = window.claude?.hot;
+hot?.snapshot(() => ({ G }));
+const boot = d => {
+  icon(); setN(n);
+  if (d?.G?.deck?.every(a => ANIMALS[a])) { G = d.G; draw(); if (G.done.length * 2 === G.deck.length) win(); }
+};
+hot?.ready ? hot.ready(boot) : boot();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mes jeux</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mes jeux">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4cc3e6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="icon" href="img/icone-180.png">
+<style>@font-face{font-family:"Lilita One";src:url(lilita-one.woff2) format("woff2");font-display:block}</style>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<style>
+:root{color-scheme:light;--ink:#2b1b3d;--red:#e8323c}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{background:#4cc3e6;color:var(--ink);font:20px/1.25 "Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(24px,3vh);
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-weight:400;font-size:clamp(40px,min(11vw,13vh),88px);line-height:1;color:#fff;-webkit-text-stroke:.18em var(--ink);paint-order:stroke fill}
+nav{display:grid;gap:min(18px,3vh);width:100%;max-width:min(520px,44vh);justify-items:stretch}
+a{display:flex;flex-direction:column;background:#fff;border-radius:26px;padding:8px;color:inherit;text-decoration:none;text-align:center;box-shadow:0 6px 0 #2b1b3d44}
+a:active{transform:translateY(4px);box-shadow:0 2px 0 #2b1b3d44}
+a:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:19px}
+span{padding:8px 4px 4px;font-size:clamp(18px,2.4vh,30px)}
+#etat{font-size:clamp(17px,2.2vmin,26px);text-align:center;max-width:34em;min-height:1.25em}
+@media(orientation:landscape){nav{grid-template-columns:repeat(3,1fr);max-width:min(1240px,170vh)}span{font-size:clamp(17px,2.3vw,32px)}}
+@media(orientation:portrait) and (max-width:600px){img{aspect-ratio:2/1}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Mes jeux</h1>
+  <nav>
+    <a href="cheval/"><img src="img/cheval.jpg" alt=""><span>Hop, petit cheval !</span></a>
+    <a href="fusee/"><img src="img/fusee.jpg" alt=""><span>Cheval fusée</span></a>
+    <a href="memory/"><img src="img/memory.jpg" alt=""><span>Memory des animaux</span></a>
+  </nav>
+  <p id="etat" role="status"></p>
+</main>
+<script>
+const etat = document.getElementById('etat');
+const installee = navigator.standalone === true || matchMedia('(display-mode:standalone)').matches;
+if (!installee) etat.textContent = 'Pour installer : bouton Partager, puis « Sur l’écran d’accueil »';
+else if (!navigator.serviceWorker) etat.textContent = 'Cet appareil ne peut pas garder les jeux hors ligne';
+else {
+  etat.textContent = 'Je range les jeux dans l’appareil…';
+  navigator.serviceWorker.ready.then(() => { etat.textContent = 'Prêt à jouer sans internet'; });
+  setTimeout(() => { if (!navigator.serviceWorker.controller && etat.textContent[0] === 'J') etat.textContent = 'Pas encore prêt : vérifie internet, puis rouvre les jeux'; }, 30000);
+}
+</script>
+</body>
+</html>
